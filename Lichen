@@ -43,9 +43,37 @@ if [ ! INIT_SUCCESS ]; then
 fi
 
 info_msg "Repository: ${REPO_BASENAME}"
+info_msg "Location: ${LICHEN_REPO}"
 info_msg "Architecture: ${LICHEN_ARCH}"
 echo ""
 echo "#####################################"
 echo "# Lichen will now scan for valid    #"
 echo "# build recipes...                  #"
 echo "#####################################"
+echo ""
+while IFS= read -r -d '' file; do
+    file_bn=$(basename "$(dirname "$file")")
+    tests/validate.sh "$file"
+    FILE_SUCCESS=$?
+    if [ $FILE_SUCCESS -eq 0 ]; then
+	echo -e "\033[0;32m[ PASS ]\033[0m  -  [ '$file_bn' ]"
+    elif [ $FILE_SUCCESS -eq 1 ]; then
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_NAME"
+    elif [ $FILE_SUCCESS -eq 2 ]; then
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_NAME cannot end in '-dev'"
+    elif [ $FILE_SUCCESS -eq 3 ]; then
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_VER"
+    elif [ $FILE_SUCCESS -eq 4 ]; then
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_URL"
+    elif [ $FILE_SUCCESS -eq 5 ]; then
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_URL not a valid URL"
+    elif [ $FILE_SUCCESS -eq 6 ]; then
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing MAKE_DEPENDS"
+    elif [ $FILE_SUCCESS -eq 7 ]; then
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - update() not defined"
+    elif [ $FILE_SUCCESS -eq 8 ]; then
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - build() not defined"
+    fi
+done < <(find "$LICHEN_REPO" -maxdepth 3 -type f -name "*.algae" -print0)
+
+	
