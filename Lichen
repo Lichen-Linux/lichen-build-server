@@ -27,9 +27,10 @@ if [ -z "$LICHEN_ARCH" ]; then
     exit 1
 fi
 
-info_msg "#####################################"
-info_msg "# LICHEN-BUILD-SERVER | 0.0.1-ALPHA #"
-info_msg "#####################################"
+echo "#####################################"
+echo "# LICHEN-BUILD-SERVER | 0.0.1-ALPHA #"
+echo "#####################################"
+echo ""
 
 # Init the directories
 lichen_init
@@ -44,7 +45,7 @@ fi
 info_msg "Repository: ${REPO_BASENAME}"
 info_msg "Architecture: ${LICHEN_ARCH}"
 echo ""
-info_msg "#####################################"
-info_msg "# Lichen will now scan for valid    #"
-info_msg "# build recipes...                  #"
-info_msg "#####################################"
+echo "#####################################"
+echo "# Lichen will now scan for valid    #"
+echo "# build recipes...                  #"
+echo "#####################################"
