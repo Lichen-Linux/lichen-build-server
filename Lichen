@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+# Grab Version
+LICHEN_VERSION=$(git rev-parse --short HEAD)
+LICHEN_CLEAN=$(git diff --quiet && echo "       " || echo '::dirty')
+
 source scripts/helpers.sh
 
 ###############################################
@@ -27,9 +31,9 @@ if [ -z "$LICHEN_ARCH" ]; then
     exit 1
 fi
 
-echo "#####################################"
-echo "# LICHEN-BUILD-SERVER | 0.0.1-ALPHA #"
-echo "#####################################"
+echo "########################################"
+echo "# LICHEN BUILD SERVER | ${LICHEN_VERSION}${LICHEN_CLEAN} #"
+echo "########################################"
 echo ""
 
 # Init the directories
@@ -46,10 +50,10 @@ info_msg "Repository: ${REPO_BASENAME}"
 info_msg "Location: ${LICHEN_REPO}"
 info_msg "Architecture: ${LICHEN_ARCH}"
 echo ""
-echo "#####################################"
-echo "# Lichen will now scan for valid    #"
-echo "# build recipes...                  #"
-echo "#####################################"
+echo "########################################"
+echo "# Lichen will now scan for valid       #"
+echo "# build recipes...                     #"
+echo "########################################"
 echo ""
 while IFS= read -r -d '' file; do
     file_bn=$(basename "$(dirname "$file")")
