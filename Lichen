@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
 source scripts/helpers.sh
-source config.lichen
 
 ###############################################
 # Shellton Build System - Blaire McArthur '26 #
@@ -9,6 +8,9 @@ source config.lichen
 # This software is licensed under the GNU     #
 # GPLv3 license.                              #
 ###############################################
+
+# Attempt to load config
+load_config
 
 # Check for a repository
 if [ -z "$LICHEN_REPO" ]; then

@@ -39,12 +39,14 @@ load_config() {
 	    err_msg "Config file not found. Copying default..."
 	    err_msg "Please edit ~/.config/lichen-build/config.lichen to add a Repository and Architecture."
 	    cp config.lichen.default "$HOME/.config/lichen-build/config.lichen"
+	    exit 1
 	fi
     else
 	err_msg "Config directory not found. Creating and copying default..."
 	err_msg "Please edit ~/.config/lichen-build/config.lichen to add a Repository and Architecture."
 	mkdir -p "$HOME/.config/lichen-build"
 	cp config.lichen.default "$HOME/.config/lichen-build/config.lichen"
+	exit 1
     fi
 }   
 
