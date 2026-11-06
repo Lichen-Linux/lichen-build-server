@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+##############################
+# Lichen Build Server Config #
+##############################
+
+# Repository Root Directory
+LICHEN_REPO=""
+
+# Architecture to build against
+LICHEN_ARCH=""
+
+# Max number of parallel builds at a time (typically leave this set to $nproc)
+LICHEN_MAX_JOBS=$(nproc)

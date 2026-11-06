@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+
+err_msg() {
+    echo -e "\033[31m[XXX]\033[0m $1"
+}
+
+info_msg() {
+    echo -e "\033[0;32m[>>>]\033[0m $1"
+}
+
+warn_msg() {
+    echo -e "\033[33m[!!!]\033[0m $1"
+}
+
+stamp_time() {
+    elapsed_time=$(( end_ts - init_ts ))
+    elapsed_mins=$(( elapsed_time / 60 ))
+    elapsed_secs=$(( elapsed_time % 60 ))
+    final_time=$(printf "%02d:%02d" "$elapsed_mins" "$elapsed_secs")
+}
+
+log_pass() {
+    end_ts=$(date +%s)
+    stamp_time
+    echo "[ PASS ]: ['$PKG_NAME'] took ['$final_time']" >> TODO ADD
+}
+
+log_fail() {
+    end_ts=$(date +%s)
+    stamp_time
+    echo "[ FAIL ]: ['$PKG_NAME'] took ['$final_time']" >> TODO ADD
+}
+
+lichen_init() {
+    REPO_BASENAME=$(basename "${LICHEN_REPO}")
+    LICHEN_BASE_DIR="$HOME/LBS"
+    LICHEN_BUILD_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/build"
+    LICHEN_LOG_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/logs"
+    LICHEN_PKG_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/packages"
+    LICHEN_META_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/meta"
+    LICHEN_CACHE_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/src-cache"
+    LICHEN_WORK_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/in-progress"
+    LICHEN_UPDATES_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/updates"
+    mkdir -p "$LICHEN_BASE_DIR" "$LICHEN_BUILD_DIR" "$LICHEN_LOG_DIR" "$LICHEN_PKG_DIR" "$LICHEN_META_DIR" "$LICHEN_CACHE_DIR" "$LICHEN_WORK_DIR" "$LICHEN_UPDATES_DIR"
+}

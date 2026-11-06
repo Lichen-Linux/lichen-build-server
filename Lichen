@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+source scripts/helpers.sh
+source config.lichen
+
+###############################################
+# Shellton Build System - Blaire McArthur '26 #
+# ------------------------------------------- #
+# This software is licensed under the GNU     #
+# GPLv3 license.                              #
+###############################################
+
+# Check for a repository
+if [ -z "$LICHEN_REPO" ]; then
+    err_msg "Repository not set!"
+    echo ""
+    err_msg "Please set 'LICHEN_REPO' in config.lichen"
+    exit 1
+fi
+
+if [ -z "$LICHEN_ARCH" ]; then
+    err_msg "Architecture not set!"
+    echo ""
+    err_msg "Please set 'LICHEN_ARCH' in config.lichen"
+    exit 1
+fi
+
+info_msg "#####################################"
+info_msg "# LICHEN-BUILD-SERVER | 0.0.1-ALPHA #"
+info_msg "#####################################"
+
+# Init the directories
+lichen_init
+INIT_SUCCESS=$?
+if [ ! INIT_SUCCESS ]; then
+    err_msg "FATAL: Couldn't create necessary directories for Lichen."
+    echo ""
+    err_msg "Please double check your permissions, and do NOT run Lichen as root."
+    exit 1
+fi
+
+info_msg "Repository: ${REPO_BASENAME}"
+info_msg "Architecture: ${LICHEN_ARCH}"
+echo ""
+info_msg "#####################################"
+info_msg "# Lichen will now scan for valid    #"
+info_msg "# build recipes...                  #"
+info_msg "#####################################"
