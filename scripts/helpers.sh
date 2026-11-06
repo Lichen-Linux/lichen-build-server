@@ -31,6 +31,23 @@ log_fail() {
     echo "[ FAIL ]: ['$PKG_NAME'] took ['$final_time']" >> TODO ADD
 }
 
+load_config() {
+    if [ -d "$HOME/.config/lichen-build" ]; then
+	if [ -f "$HOME/.config/lichen-build/config.lichen" ]; then
+	    source "$HOME/.config/lichen-build/config.lichen"
+	else
+	    err_msg "Config file not found. Copying default..."
+	    err_msg "Please edit ~/.config/lichen-build/config.lichen to add a Repository and Architecture."
+	    cp config.lichen.default "$HOME/.config/lichen-build/config.lichen"
+	fi
+    else
+	err_msg "Config directory not found. Creating and copying default..."
+	err_msg "Please edit ~/.config/lichen-build/config.lichen to add a Repository and Architecture."
+	mkdir -p "$HOME/.config/lichen-build"
+	cp config.lichen.default "$HOME/.config/lichen-build/config.lichen"
+    fi
+}   
+
 lichen_init() {
     REPO_BASENAME=$(basename "${LICHEN_REPO}")
     LICHEN_BASE_DIR="$HOME/LBS"
