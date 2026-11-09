@@ -54,6 +54,7 @@ echo "########################################"
 echo "# LBS will now validate repo algae     #"
 echo "########################################"
 echo ""
+warn_msg "Depending on the speed of the remote(s) contained in the packages, this may take several minutes. Please be patient."
 
 declare -A BUILDER_MAP=()
 declare -A DEPENDS_MAP=()
@@ -61,9 +62,13 @@ ALL_PKGS=()
 
 while IFS= read -r -d '' file; do
     file_bn=$(basename "$(dirname "$file")")
-    tests/validate.sh "$file"
+    scripts/validate.sh "$file"
     FILE_SUCCESS=$?
     if [ $FILE_SUCCESS -eq 0 ]; then
+	if [ -v DEBUG_MODE ]; then
+	    info_msg "DEBUG: FILE_SUCCESS=0; $file"
+	fi
+	
 	eval $(
 	    unset PKG_NAME PKG_PRETTY PKG_DESC PKG_VER PKG_URL MAKE_DEPENDS FLAG_GIT FLAG_PREPACKAGED FLAG_APPIMAGE
 	    source "$file"
@@ -82,19 +87,17 @@ while IFS= read -r -d '' file; do
 	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_NAME"
     elif [ $FILE_SUCCESS -eq 2 ]; then
 	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_NAME cannot end in '-dev'"
-    elif [ $FILE_SUCCESS -eq 3 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_VER"
     elif [ $FILE_SUCCESS -eq 4 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_URL"
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_VER"
     elif [ $FILE_SUCCESS -eq 5 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_URL not a valid URL"
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_URL"
     elif [ $FILE_SUCCESS -eq 6 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing MAKE_DEPENDS"
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_URL not a valid URL"
     elif [ $FILE_SUCCESS -eq 7 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - update() not defined"
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing MAKE_DEPENDS"
     elif [ $FILE_SUCCESS -eq 8 ]; then
 	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - build() not defined"
-    elif [ $FILE_SUCCESS -eq 9 ]; then
+    elif [ $FILE_SUCCESS -eq 3 ]; then
 	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_NAME does not match PKG_DIR. This breaks dependency mapping !!!"
     fi
 done < <(find "$LICHEN_REPO" -maxdepth 3 -type f -name "*.algae" -print0)

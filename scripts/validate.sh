@@ -15,24 +15,20 @@ if ! [ -v PKG_NAME ]; then
 elif [[ $PKG_NAME == *-dev ]]; then
     exit 2
 elif [[ $PKG_NAME != $PKG_DIR_NAME ]]; then
-    exit 9
-fi
-
-if ! [ -v PKG_VER ]; then
     exit 3
 fi
 
-if ! [ -v PKG_URL ]; then
+if ! [ -v PKG_VER ]; then
     exit 4
-elif [[ $PKG_URL != https://* ]]; then
-    exit 5
 fi
 
-if ! [ -v MAKE_DEPENDS ]; then
+if ! [ -v PKG_URL ]; then
+    exit 5
+elif [[ $PKG_URL != https://* ]]; then
     exit 6
 fi
 
-if ! declare -F update >/dev/null; then
+if ! [ -v MAKE_DEPENDS ]; then
     exit 7
 fi
 
