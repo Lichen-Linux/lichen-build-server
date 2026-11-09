@@ -39,7 +39,7 @@ echo ""
 # Init the directories
 lichen_init
 INIT_SUCCESS=$?
-if [ ! INIT_SUCCESS ]; then
+if [ $INIT_SUCCESS -ne 0 ]; then
     err_msg "FATAL: Couldn't create necessary directories for Lichen."
     echo ""
     err_msg "Please double check your permissions, and do NOT run Lichen as root."
@@ -51,16 +51,33 @@ info_msg "Location: ${LICHEN_REPO}"
 info_msg "Architecture: ${LICHEN_ARCH}"
 echo ""
 echo "########################################"
-echo "# Lichen will now scan for valid       #"
-echo "# build recipes...                     #"
+echo "# LBS will now validate repo algae     #"
 echo "########################################"
 echo ""
+
+declare -A BUILDER_MAP=()
+declare -A DEPENDS_MAP=()
+ALL_PKGS=()
+
 while IFS= read -r -d '' file; do
     file_bn=$(basename "$(dirname "$file")")
     tests/validate.sh "$file"
     FILE_SUCCESS=$?
     if [ $FILE_SUCCESS -eq 0 ]; then
-	echo -e "\033[0;32m[ PASS ]\033[0m  -  [ '$file_bn' ]"
+	eval $(
+	    unset PKG_NAME PKG_PRETTY PKG_DESC PKG_VER PKG_URL MAKE_DEPENDS FLAG_GIT FLAG_PREPACKAGED FLAG_APPIMAGE
+	    source "$file"
+	    echo "ext_name=\"$PKG_NAME\""
+	    echo "ext_deps=\"${MAKE_DEPENDS:-}\""
+	)
+	if [ -n "${ext_name:-}" ]; then
+	    BUILDER_MAP["$ext_name"]="$file"
+	    DEPENDS_MAP["$ext_name"]="$ext_deps"
+	    ALL_PKGS+=("$ext_name")
+	else
+	    err_msg "Failed to extract name from '$file'"
+	fi
+	
     elif [ $FILE_SUCCESS -eq 1 ]; then
 	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_NAME"
     elif [ $FILE_SUCCESS -eq 2 ]; then
@@ -77,7 +94,58 @@ while IFS= read -r -d '' file; do
 	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - update() not defined"
     elif [ $FILE_SUCCESS -eq 8 ]; then
 	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - build() not defined"
+    elif [ $FILE_SUCCESS -eq 9 ]; then
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_NAME does not match PKG_DIR. This breaks dependency mapping !!!"
     fi
 done < <(find "$LICHEN_REPO" -maxdepth 3 -type f -name "*.algae" -print0)
+
+declare -A STATE=() # 0=unresolved, 1=resolving, 2=resolved
+BUILD_ORDER=()
+
+resolve_pkg() {
+    local pkg="$1"
+
+    if [ "${STATE[$pkg]:-0}" -eq 2 ]; then
+	return 0
+    fi
+
+    if [ "${STATE[$pkg]:-0}" -eq 1 ]; then
+	err_msg "Circular dependency in '$pkg'!"
+	exit 1
+    fi
+
+    STATE[$pkg]=1
+
+    local deps="${DEPENDS_MAP[$pkg]:-}"
+    for dep in $deps; do
+	if [ -n "${BUILDER_MAP[$dep]:-}" ]; then
+	    resolve_pkg "$dep"
+	else
+	    warn_msg "Dependency '$dep' required by '$pkg' not found in repository. Please add or make sure it is handled externally to avoid build issues."
+	fi
+    done
+
+    STATE[$pkg]=2
+    BUILD_ORDER+=("$pkg")
+}
+
+echo "########################################"
+echo "# LBS will now resolve the global      #"
+echo "# build order.                         #"
+echo "########################################"
+
+for pkg in "${ALL_PKGS[@]}"; do
+    resolve_pkg "$pkg"
+done
+echo ""
+echo ""
+info_msg "Resolved Build Queue:"
+for i in "${!BUILD_ORDER[@]}"; do
+    info_msg "    $((i+1)). ${BUILD_ORDER[$i]}"
+done
+
+echo ""
+echo ""
+info_msg "Starting automated build for $REPO_BASENAME"
 
 	

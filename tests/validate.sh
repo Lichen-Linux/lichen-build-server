@@ -8,11 +8,14 @@
 ################################
 
 source $1
+PKG_DIR_NAME=$(basename $(dirname "$1"))
 
 if ! [ -v PKG_NAME ]; then
     exit 1
 elif [[ $PKG_NAME == *-dev ]]; then
     exit 2
+elif [[ $PKG_NAME != $PKG_DIR_NAME ]]; then
+    exit 9
 fi
 
 if ! [ -v PKG_VER ]; then
@@ -38,3 +41,4 @@ if ! declare -F build >/dev/null; then
 fi
 
 exit 0
+
