@@ -55,6 +55,8 @@ echo "# LBS will now validate repo algae     #"
 echo "########################################"
 echo ""
 warn_msg "Depending on the speed of the remote(s) contained in the packages, this may take several minutes (looking at YOU gnu). Please be patient."
+echo ""
+echo ""
 LICHEN_REPO_ALGAE_CNT=$(find "$LICHEN_REPO" -type f -name *.algae | wc -l)
 LICHEN_REPO_ALGAE_CURRENT_CNT=0
 declare -A BUILDER_MAP=()
@@ -134,7 +136,7 @@ resolve_pkg() {
     STATE[$pkg]=2
     BUILD_ORDER+=("$pkg")
 }
-
+echo ""
 echo "########################################"
 echo "# LBS will now resolve the global      #"
 echo "# build order.                         #"

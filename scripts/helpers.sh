@@ -15,7 +15,7 @@ print_bar() {
 
     block_sub_bar=$(printf "%${block}s" | tr " " "${bar_block}")
     empty_sub_bar=$(printf "%${empty}s" | tr " " "${bar_empty}")
-    echo -ne "\rProgress: [${block_sub_bar}${empty_sub_bar}] ${percent}%"
+    echo -ne "\rProgress: [${block_sub_bar}${empty_sub_bar}] -- [$current/$total]"
 }
 
 
