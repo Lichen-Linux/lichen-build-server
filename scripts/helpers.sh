@@ -1,5 +1,24 @@
 #!/usr/bin/env bash
 
+print_bar() {
+    bar_len=30
+    bar_block="#"
+    bar_empty="-"
+    bar_p_scale=2
+
+    current="$1"
+    total="$2"
+
+    percent=$(bc <<< "scale=$bar_p_scale; 100 * $current / $total" )
+    block=$(bc <<< "scale=0; $bar_len * $percent / 100" )
+    empty=$(bc <<< "scale=0; $bar_len - $block" )
+
+    block_sub_bar=$(printf "%${block}s" | tr " " "${bar_block}")
+    empty_sub_bar=$(printf "%${empty}s" | tr " " "${bar_empty}")
+    echo -ne "\rProgress: [${block_sub_bar}${empty_sub_bar}] ${percent}%"
+}
+
+
 err_msg() {
     echo -e "\033[31m[XXX]\033[0m $1"
 }

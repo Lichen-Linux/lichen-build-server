@@ -54,13 +54,15 @@ echo "########################################"
 echo "# LBS will now validate repo algae     #"
 echo "########################################"
 echo ""
-warn_msg "Depending on the speed of the remote(s) contained in the packages, this may take several minutes. Please be patient."
-
+warn_msg "Depending on the speed of the remote(s) contained in the packages, this may take several minutes (looking at YOU gnu). Please be patient."
+LICHEN_REPO_ALGAE_CNT=$(find "$LICHEN_REPO" -type f -name *.algae | wc -l)
+LICHEN_REPO_ALGAE_CURRENT_CNT=0
 declare -A BUILDER_MAP=()
 declare -A DEPENDS_MAP=()
 ALL_PKGS=()
 
 while IFS= read -r -d '' file; do
+    print_bar $LICHEN_REPO_ALGAE_CURRENT_CNT $LICHEN_REPO_ALGAE_CNT
     file_bn=$(basename "$(dirname "$file")")
     scripts/validate.sh "$file"
     FILE_SUCCESS=$?
@@ -79,6 +81,7 @@ while IFS= read -r -d '' file; do
 	    BUILDER_MAP["$ext_name"]="$file"
 	    DEPENDS_MAP["$ext_name"]="$ext_deps"
 	    ALL_PKGS+=("$ext_name")
+	    LICHEN_REPO_ALGAE_CURRENT_CNT=$((LICHEN_REPO_ALGAE_CURRENT_CNT + 1))
 	else
 	    err_msg "Failed to extract name from '$file'"
 	fi
