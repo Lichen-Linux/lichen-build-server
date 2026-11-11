@@ -3,7 +3,7 @@
 print_bar() {
     bar_len=30
     bar_block="#"
-    bar_empty="-"
+    bar_empty=" "
     bar_p_scale=2
 
     current="$1"
@@ -15,7 +15,7 @@ print_bar() {
 
     block_sub_bar=$(printf "%${block}s" | tr " " "${bar_block}")
     empty_sub_bar=$(printf "%${empty}s" | tr " " "${bar_empty}")
-    echo -ne "\rProgress: [${block_sub_bar}${empty_sub_bar}] -- [$current/$total]"
+    echo -ne "\rProgress: [\033[0;32m${block_sub_bar}\033[0m${empty_sub_bar}] -- [$current/$total]"
 }
 
 

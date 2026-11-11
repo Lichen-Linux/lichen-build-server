@@ -24,12 +24,7 @@ if [ -z "$LICHEN_REPO" ]; then
     exit 1
 fi
 
-if [ -z "$LICHEN_ARCH" ]; then
-    err_msg "Architecture not set!"
-    echo ""
-    err_msg "Please set 'LICHEN_ARCH' in config.lichen"
-    exit 1
-fi
+source "$LICHEN_REPO/repository.lichen"
 
 echo "########################################"
 echo "# LICHEN BUILD SERVER | ${LICHEN_VERSION}${LICHEN_CLEAN} #"
@@ -45,10 +40,11 @@ if [ $INIT_SUCCESS -ne 0 ]; then
     err_msg "Please double check your permissions, and do NOT run Lichen as root."
     exit 1
 fi
-
-info_msg "Repository: ${REPO_BASENAME}"
+info_msg "Repo Location: ${LICHEN_REPO}"
+info_msg "Organization: ${REPO_ORG}"
+info_msg "Repo Name: ${REPO_NAME}"
 info_msg "Location: ${LICHEN_REPO}"
-info_msg "Architecture: ${LICHEN_ARCH}"
+info_msg "Architecture(s): [ ${REPO_SUPPORTED_ARCH[*]} ]"
 echo ""
 echo "########################################"
 echo "# LBS will now validate repo algae     #"
