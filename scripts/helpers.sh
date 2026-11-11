@@ -8,6 +8,8 @@ print_bar() {
 
     current="$1"
     total="$2"
+    PRETEXT="$3"
+    POSTTEXT="$4"
 
     percent=$(bc <<< "scale=$bar_p_scale; 100 * $current / $total" )
     block=$(bc <<< "scale=0; $bar_len * $percent / 100" )
@@ -15,7 +17,7 @@ print_bar() {
 
     block_sub_bar=$(printf "%${block}s" | tr " " "${bar_block}")
     empty_sub_bar=$(printf "%${empty}s" | tr " " "${bar_empty}")
-    echo -ne "\rProgress: [\033[0;32m${block_sub_bar}\033[0m${empty_sub_bar}] -- [$current/$total]"
+    echo -ne "\r${PRETEXT}: [\033[0;32m${block_sub_bar}\033[0m${empty_sub_bar}] -- [$current/$total] ${POSTTEXT}"
 }
 
 
@@ -30,6 +32,19 @@ info_msg() {
 warn_msg() {
     echo -e "\033[33m[!!!]\033[0m $1"
 }
+
+sched_info_msg() {
+    echo -e "\033[0;32m[SCHEDULER]:\033[0m $1"
+}
+
+sched_err_msg() {
+    echo -e "\033[31m[SCHEDULER]:\033[0m $1"
+}
+
+sched_warn_msg() {
+    echo -e "\033[33m[SCHEDULER]:\033[0m $1"
+}
+
 
 stamp_time() {
     elapsed_time=$(( end_ts - init_ts ))
@@ -56,13 +71,13 @@ load_config() {
 	    source "$HOME/.config/lichen-build/config.lichen"
 	else
 	    err_msg "Config file not found. Copying default..."
-	    err_msg "Please edit ~/.config/lichen-build/config.lichen to add a Repository and Architecture."
+	    err_msg "Please edit ~/.config/lichen-build/config.lichen to add a Repository."
 	    cp config.lichen.default "$HOME/.config/lichen-build/config.lichen"
 	    exit 1
 	fi
     else
 	err_msg "Config directory not found. Creating and copying default..."
-	err_msg "Please edit ~/.config/lichen-build/config.lichen to add a Repository and Architecture."
+	err_msg "Please edit ~/.config/lichen-build/config.lichen to add a Repository."
 	mkdir -p "$HOME/.config/lichen-build"
 	cp config.lichen.default "$HOME/.config/lichen-build/config.lichen"
 	exit 1
@@ -70,14 +85,17 @@ load_config() {
 }   
 
 lichen_init() {
-    REPO_BASENAME=$(basename "${LICHEN_REPO}")
-    LICHEN_BASE_DIR="$HOME/LBS"
-    LICHEN_BUILD_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/build"
-    LICHEN_LOG_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/logs"
-    LICHEN_PKG_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/packages"
-    LICHEN_META_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/meta"
-    LICHEN_CACHE_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/src-cache"
-    LICHEN_WORK_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/in-progress"
-    LICHEN_UPDATES_DIR="${LICHEN_BASE_DIR}/${REPO_BASENAME}-${LICHEN_ARCH}/updates"
+    LICHEN_BASE_DIR="$HOME/LBS/${REPO_ORG}/${REPO_NAME}-${LICHEN_TARGET_ARCH}"
+    LICHEN_BUILD_DIR="${LICHEN_BASE_DIR}/build"
+    LICHEN_LOG_DIR="${LICHEN_BUILD_DIR}/logs"
+    LICHEN_PKG_DIR="${LICHEN_BASE_DIR}/packages"
+    LICHEN_META_DIR="${LICHEN_BASE_DIR}/meta"
+    LICHEN_CACHE_DIR="${LICHEN_BUILD_DIR}/src-cache"
+    LICHEN_WORK_DIR="${LICHEN_BUILD_DIR}/in-progress"
+    LICHEN_UPDATES_DIR="${LICHEN_BUILD_DIR}/updates"
+    LICHEN_BUILD_STATE_DIR="${LICHEN_BUILD_DIR}/sched_state"
     mkdir -p "$LICHEN_BASE_DIR" "$LICHEN_BUILD_DIR" "$LICHEN_LOG_DIR" "$LICHEN_PKG_DIR" "$LICHEN_META_DIR" "$LICHEN_CACHE_DIR" "$LICHEN_WORK_DIR" "$LICHEN_UPDATES_DIR"
+    if [ -d "$LICHEN_BUILD_STATE_DIR" ]; then
+	rm -rf "$LICHEN_BUILD_STATE_DIR"
+    fi
 }

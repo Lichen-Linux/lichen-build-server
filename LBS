@@ -3,7 +3,7 @@
 # Grab Version
 LICHEN_VERSION=$(git rev-parse --short HEAD)
 LICHEN_CLEAN=$(git diff --quiet && echo "       " || echo '::dirty')
-
+LICHEN_TARGET_ARCH=$1
 source scripts/helpers.sh
 
 ###############################################
@@ -25,6 +25,19 @@ if [ -z "$LICHEN_REPO" ]; then
 fi
 
 source "$LICHEN_REPO/repository.lichen"
+
+# Check if an arch has been passed through
+if [ $# -eq 0 ]; then
+    err_msg "Please pass an architecture to build!"
+    err_msg "Ex: ./LBS x86_64"
+    exit 1
+elif [[ ! " ${REPO_SUPPORTED_ARCH[*]} " =~ [[:space:]]"${LICHEN_TARGET_ARCH}"[[:space:]] ]]; then
+    err_msg "Unsupported architecture '${LICHEN_TARGET_ARCH}'."
+    err_msg "Supported architectures: ${REPO_SUPPORTED_ARCH[*]}"
+    exit 1
+else
+    info_msg "Target architecture: $LICHEN_TARGET_ARCH"
+fi
 
 echo "########################################"
 echo "# LICHEN BUILD SERVER | ${LICHEN_VERSION}${LICHEN_CLEAN} #"
@@ -57,10 +70,11 @@ LICHEN_REPO_ALGAE_CNT=$(find "$LICHEN_REPO" -type f -name *.algae | wc -l)
 LICHEN_REPO_ALGAE_CURRENT_CNT=0
 declare -A BUILDER_MAP=()
 declare -A DEPENDS_MAP=()
+declare -A PRIORITY_MAP=()
 ALL_PKGS=()
 
 while IFS= read -r -d '' file; do
-    print_bar $LICHEN_REPO_ALGAE_CURRENT_CNT $LICHEN_REPO_ALGAE_CNT
+    print_bar $LICHEN_REPO_ALGAE_CURRENT_CNT $LICHEN_REPO_ALGAE_CNT "Progress" "Algae"
     file_bn=$(basename "$(dirname "$file")")
     scripts/validate.sh "$file"
     FILE_SUCCESS=$?
@@ -74,10 +88,12 @@ while IFS= read -r -d '' file; do
 	    source "$file"
 	    echo "ext_name=\"$PKG_NAME\""
 	    echo "ext_deps=\"${MAKE_DEPENDS:-}\""
+	    echo "ext_priority=\"${PKG_JOB_PRIORITY:-5}\""
 	)
 	if [ -n "${ext_name:-}" ]; then
 	    BUILDER_MAP["$ext_name"]="$file"
 	    DEPENDS_MAP["$ext_name"]="$ext_deps"
+	    PRIORITY_MAP["$ext_name"]="$ext_priority"
 	    ALL_PKGS+=("$ext_name")
 	    LICHEN_REPO_ALGAE_CURRENT_CNT=$((LICHEN_REPO_ALGAE_CURRENT_CNT + 1))
 	else
@@ -150,6 +166,6 @@ done
 
 echo ""
 echo ""
-info_msg "Starting automated build for $REPO_BASENAME"
-
-	
+info_msg "Starting automated build for $REPO_ORG-$REPO_NAME"
+source "scripts/scheduler.sh"
+run_scheduler BUILD_ORDER DEPENDS_MAP PRIORITY_MAP BUILDER_MAP
