@@ -10,14 +10,15 @@ print_bar() {
     total="$2"
     PRETEXT="$3"
     POSTTEXT="$4"
-
+    END_CHAR="${5:-\r}"
+    
     percent=$(bc <<< "scale=$bar_p_scale; 100 * $current / $total" )
     block=$(bc <<< "scale=0; $bar_len * $percent / 100" )
     empty=$(bc <<< "scale=0; $bar_len - $block" )
 
     block_sub_bar=$(printf "%${block}s" | tr " " "${bar_block}")
     empty_sub_bar=$(printf "%${empty}s" | tr " " "${bar_empty}")
-    echo -ne "\r${PRETEXT}: [\033[0;32m${block_sub_bar}\033[0m${empty_sub_bar}] -- [$current/$total] ${POSTTEXT}"
+    echo -ne "\r${PRETEXT}: [\033[0;32m${block_sub_bar}\033[0m${empty_sub_bar}] -- [$current/$total] ${POSTTEXT}${END_CHAR}"
 }
 
 

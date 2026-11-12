@@ -2,6 +2,12 @@
 
 source scripts/helpers.sh
 
+export LICHEN_WORK_DIR="${LICHEN_WORK_DIR}"
+export LICHEN_LOG_DIR="${LICHEN_LOG_DIR}"
+export LICHEN_CACHE_DIR="${LICHEN_CACHE_DIR}"
+export LICHEN_META_DIR="${LICHEN_META_DIR}"
+export LICHEN_PKG_DIR="${LICHEN_PKG_DIR}"
+
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     echo "This script must be sourced in order to function correctly."
     exit 1
@@ -33,6 +39,7 @@ run_scheduler() {
     declare -n builder_map_ref="$4"
 
     declare -A pkg_pids=()
+    pkg_total_count=0
     
     mkdir -p "$LICHEN_BUILD_STATE_DIR"
     trap 'rm -rf "$LICHEN_BUILD_STATE_DIR"' RETURN
@@ -48,9 +55,10 @@ run_scheduler() {
     sched_info_msg "Initialized!"
     
     while true; do
-	# Clear line for bar
+
+	echo -ne "\033[3A\r\033[K\n\033[K\n\033[K"
+	echo -ne "\033[3A"
 	echo -ne "\r\033[K"
-       
 	# kill finished bg jobs
 	if [[ -d "$LICHEN_BUILD_STATE_DIR" ]] && compgen -G "$LICHEN_BUILD_STATE_DIR/*" > /dev/null; then
 	    local pid_file pid
@@ -70,6 +78,7 @@ run_scheduler() {
 		    else
 			sched_info_msg "Package '$finished_pkg:PID($pid) PASSED!'"
 			pkg_state["$finished_pkg"]="PASSED"
+			pkg_total_count=$((pkg_total_count + 1))
 		    fi
 		    unset pkg_pids["$pid"]
 		    rm -rf "$pid_file"
@@ -106,7 +115,7 @@ run_scheduler() {
 	    # Launch 'READY' status pkgs if job budget allows
 	    if [[ "$status" == "READY" ]]; then
 		priority="${priority_map_ref[$pkg]:-5}"
-
+		path="${builder_map_ref[$pkg]}"
 		# Required slots = % of MAX_JOBS
 		score=$(( (LICHEN_MAX_JOBS * priority) / 100 ))
 		[[ $score -lt 1 ]] && score=1 # Make sure that the package takes at least 1 thread
@@ -119,7 +128,7 @@ run_scheduler() {
 		    # Just to debug...
 		    # REPLACE WITH BUILDER.SH
 		    (
-			sleep $(((RANDOM % (60 - 15 + 1)) + 1))
+			./scripts/builder.sh $path $score > /dev/null 2>&1
 		    ) &
 		    child_pid=$!
 		    pkg_pids["$child_pid"]="$pkg"
@@ -131,10 +140,14 @@ run_scheduler() {
 	done
 	"$all_done" && break
 	current_load=$(_scheduler_get_load)
-	print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads"
+	echo -ne "\r\033[K\n"
+	print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "\n"
+	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress" "Pkgs"
+	echo -ne "\033[3A"
 	wait -n 2>/dev/null || sleep 0.2
     done
 
+    echo -ne "\n\n\n"
     sched_info_msg "All packages built"
     return 0
 }

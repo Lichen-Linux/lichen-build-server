@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+
+# Builder.sh
+# This must contain two arguments
+#   - $1 => Algae
+#   - $2 => Pkg Thread Alloc
+
+_log_msg() {
+    echo "$1" >> "$PKG_LOG_FILE"
+}
+
+# Source the file
+source "$1"
+
+# Set up all variables
+PKG_THREADS=$2
+PKG_LOG_FILE="${LICHEN_LOG_DIR}/$PKG_NAME--$(date '+%B-%d-%Y--%I-%M%p').log"
+PKG_FULLNAME="${PKG_NAME}-${PKG_VER}"
+PKG_WORK_DIR="${LICHEN_WORK_DIR}/${PKG_FULLNAME}"
+PKG_DEST_DIR="${PKG_WORK_DIR}/DEST"
+
+mkdir -p "$PKG_WORK_DIR" "$PKG_DEST_DIR"
+
+_log_msg "#########################################"
+_log_msg "#########################################"
+_log_msg "LBS | Starting build for $PKG_NAME -> $PKG_THREADS threads."
+_log_msg "#########################################"
+_log_msg "#########################################"
+_log_msg ""
+_log_msg ""
+_log_msg ""
+_log_msg ""
+
+SRC_ARCHIVE="$(basename "$PKG_URL")"
+SRC_PATH="${LICHEN_CACHE_DIR}/${SRC_ARCHIVE}"
+
+# Check if the source is already cached
+
+if [ ! -d "$SRC_PATH" ]; then
+
+    # Check whether git / tarball
+    if [ -v FLAG_PREPACKAGED ]; then
+	_log_msg "Fetching upstream tarball..."
+	_log_msg ""
+    elif [ -v FLAG_GIT ]; then
+	_log_msg "Cloning upstream..."
+	_log_msg ""
+    else
+	_log_msg "!!! Package does not have a flag for upstream type! use FLAG_GIT=1 or FLAG_PREPACKAGED=1 !!!"
+	_log_msg ""
+	exit 1
+    fi
+
+    # Check if the upstream actually works
+    if ! curl --output /dev/null --silent --head --fail --location "$PKG_URL"; then
+	_log_msg "!!! PKG_URL failed to curl! !!!"
+	_log_msg ""
+	exit 1
+    fi
+
+    if [ -v FLAG_PREPACKAGED ]; then
+	curl -L -o "$SRC_PATH" "$PKG_URL"
+    elif [ -v FLAG_GIT ]; then
+	git clone "$PKG_URL" "$SRC_PATH"
+    fi
+
+else
+    _log_msg "Source already cached."
+fi
+
+if [ -f "${LICHEN_PKG_DIR}/${PKG_FULLNAME}.lpkg" ]; then
+    _log_msg "Package already built and has no updates."
+    _log_msg ""
+    exit 0
+fi
+
+# Extract tarball
+
+if [ -v FLAG_PREPACKAGED ]; then
+    if [ -d "$SRC_PATH" ]; then
+	_log_msg "Extraction skipped."
+	_log_msg ""
+	# Skip it if it's a directory
+    elif [ -f "$SRC_PATH" ]; then
+	_log_msg "Extracting $SRC_PATH"
+	_log_msg ""
+	tar -xf "$SRC_PATH" --one-top-level="${SRC_PATH}.tmp" --strip-components 1
+	rm -f "$SRC_PATH"
+	mv "${SRC_PATH}.tmp" "${SRC_PATH}"
+    fi
+fi
+
+cd "$SRC_PATH"
+
+# If git, pull and checkout VER
+if [ -v FLAG_GIT ]; then
+    _log_msg "Checking out tag - $PKG_VER"
+    _log_msg ""
+    git pull
+    git checkout "${PKG_VER}"
+fi
+
+_log_msg "Starting build"
+_log_msg ""
+_log_msg "-----------------------------------------------"
+_log_msg ""
+build 2>&1 | tee -a "$PKG_LOG_FILE"
+BLD_PASS=$?
+if [ $BLD_PASS -ne 0 ]; then
+    _log_msg "-----------------------------------------------"
+    _log_msg "Build Fail!"
+    exit 1
+fi
+
+tar -I 'zstd --ultra -22' -cf "${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg" -C "$PKG_DEST_DIR" .
+
+# Create meta
+_log_msg "Creating Metadata"
+_log_msg ""
+echo "PKG_NAME=$PKG_NAME" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
+echo "PKG_PRETTY=$PKG_PRETTY" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
+echo "PKG_DESC=$PKG_DESC" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
+echo "PKG_VER=$PKG_VER" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
+echo "PKG_CHKSUM=$(sha512sum ${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg | head -c 128)" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
+
+_log_msg "Finished build."
+_log_msg ""
+
+exit 0

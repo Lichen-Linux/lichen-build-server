@@ -28,9 +28,9 @@ source "$LICHEN_REPO/repository.lichen"
 
 # Check if an arch has been passed through
 if [ $# -eq 0 ]; then
-    err_msg "Please pass an architecture to build!"
-    err_msg "Ex: ./LBS x86_64"
-    exit 1
+    warn_msg "No architecture passed. Defaulting to x86_64..."
+    warn_msg "[ ./LBS <arch> ]"
+    LICHEN_TARGET_ARCH="x86_64"
 elif [[ ! " ${REPO_SUPPORTED_ARCH[*]} " =~ [[:space:]]"${LICHEN_TARGET_ARCH}"[[:space:]] ]]; then
     err_msg "Unsupported architecture '${LICHEN_TARGET_ARCH}'."
     err_msg "Supported architectures: ${REPO_SUPPORTED_ARCH[*]}"
