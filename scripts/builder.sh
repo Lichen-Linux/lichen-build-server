@@ -113,6 +113,7 @@ if [ $BLD_PASS -ne 0 ]; then
 fi
 
 tar -I 'zstd --ultra -22' -cf "${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg" -C "$PKG_DEST_DIR" .
+cp "${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg" "${LICHEN_PKG_DIR}/${PKG_FULLNAME}.lpkg"
 
 # Create meta
 _log_msg "Creating Metadata"
