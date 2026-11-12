@@ -4,6 +4,27 @@
 LICHEN_VERSION=$(git rev-parse --short HEAD)
 LICHEN_CLEAN=$(git diff --quiet && echo "       " || echo '::dirty')
 LICHEN_TARGET_ARCH=$1
+
+# Check for updates
+git remote update
+update_selected=0
+if ! git status -uno | grep -i "up to date"; then
+    read -p "There is an update available, update now? (Y/n):- " choice
+
+    case $choice in
+	[Yy]* ) update_selected=1 ;;
+	[Nn]* ) update_selected=0 ;;
+	*) update_selected=1 ;;
+    esac
+    
+	if [ $update_selected -eq 1 ]; then
+	    git pull
+	    echo "Please re-launch LBS."
+	    exit 0
+	fi
+	echo "Skipping update."
+fi
+
 source scripts/helpers.sh
 
 ###############################################
