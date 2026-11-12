@@ -55,10 +55,40 @@ run_scheduler() {
     sched_info_msg "Initialized!"
     
     while true; do
+	# Clear the screen
+	echo -ne "\033[2J\033[H"
+	echo ""
+	echo ""
+	info_msg "LBS | Building [$REPO_ORG] - [$REPO_NAME]"
+	echo ""
+	echo ""
+	current_load=$(_scheduler_get_load)
+	print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "\n"
+	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress" "Pkgs"
+	echo -e "\n"
 
-	echo -ne "\033[3A\r\033[K\n\033[K\n\033[K"
-	echo -ne "\033[3A"
-	echo -ne "\r\033[K"
+	info_msg "###############################################"
+	info_msg "#   Active Builds (${#pkg_pids[@]} running)   #"
+	info_msg "###############################################"
+	if [ ${#pkg_pids[@]} -eq 0 ]; then
+	    info_msg "  Waiting for available threads..."
+	else
+	    for pid in "${!pkg_pids[@]}"; do
+		local pkg="${pkg_pids[$pid]}"
+		local score="?"
+
+		# Get thread score from file
+		for f in "$LICHEN_BUILD_STATE_DIR"/${pid}_*; do
+		    if [[ -e "$f" ]]; then
+			score="${f##*_}"
+			break
+		    fi
+		done
+
+		printf "  %-22s | PID: %-6s | Threads: %s\n" "$pkg" "$pid" "$score"
+	    done
+	fi
+	info_msg "###############################################"
 	# kill finished bg jobs
 	if [[ -d "$LICHEN_BUILD_STATE_DIR" ]] && compgen -G "$LICHEN_BUILD_STATE_DIR/*" > /dev/null; then
 	    local pid_file pid
@@ -139,11 +169,6 @@ run_scheduler() {
 	    fi
 	done
 	"$all_done" && break
-	current_load=$(_scheduler_get_load)
-	echo -ne "\r\033[K\n"
-	print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "\n"
-	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress" "Pkgs"
-	echo -ne "\033[3A"
 	wait -n 2>/dev/null || sleep 0.2
     done
 
