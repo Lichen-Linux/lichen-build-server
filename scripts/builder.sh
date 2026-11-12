@@ -52,12 +52,15 @@ if [ ! -d "$SRC_PATH" ]; then
     fi
 
     # Check if the upstream actually works
-    if ! curl --output /dev/null --silent --head --fail --location "$PKG_URL"; then
-	_log_msg "!!! PKG_URL failed to curl! !!!"
-	_log_msg ""
-	exit 1
+    if [ -v FLAG_PREPACKAGED; then
+	   
+       if ! curl --output /dev/null --silent --head --fail --location "$PKG_URL"; then
+            _log_msg "!!! PKG_URL failed to curl! !!!"
+	    _log_msg ""
+	    exit 1
+       fi
     fi
-
+	 
     if [ -v FLAG_PREPACKAGED ]; then
 	curl -L -o "$SRC_PATH" "$PKG_URL"
     elif [ -v FLAG_GIT ]; then
