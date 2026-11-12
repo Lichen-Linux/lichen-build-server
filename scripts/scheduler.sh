@@ -75,7 +75,7 @@ run_scheduler() {
 		    finished_pkg="${pkg_pids[$pid]:-unknown}"
 		    
 		    if ! wait "$pid"; then
-			sched_err_msg "Build process (PID $pid) failed!"
+			sched_err_msg "Build process (PID ${pkg_pids[$pid]}) failed!"
 			pkg_state["$finished_pkg"]="FAILED"
 			return 1
 		    else
