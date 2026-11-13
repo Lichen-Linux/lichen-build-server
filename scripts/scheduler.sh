@@ -53,7 +53,7 @@ run_scheduler() {
     done
 
     sched_info_msg "Initialized!"
-    
+    init_ts=$(date +%s)
     while true; do
 	# Clear the screen
 	echo -ne "\033[2J\033[H"
@@ -128,8 +128,6 @@ run_scheduler() {
 		if [[ $((current_load + score)) -le "$LICHEN_MAX_JOBS" ]]; then
 		    pkg_state[$pkg]="IN_PROGRESS"
 
-		    # Just to debug...
-		    # REPLACE WITH BUILDER.SH
 		    (
 			./scripts/builder.sh $path $score > /dev/null 2>&1
 		    ) &
@@ -142,16 +140,20 @@ run_scheduler() {
 	    fi
 	done
 	"$all_done" && break
+	echo ""
+	echo ""
+	echo ""
+	echo ""
 	current_load=$(_scheduler_get_load)
 	print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "\n"
 	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress" "Pkgs"
 	echo -e "\n"
 
-	info_msg "###############################################"
-	info_msg "Active Builds (${#pkg_pids[@]} running)"
-	info_msg "###############################################"
+	echo "###############################################"
+	echo "Active Builds (${#pkg_pids[@]} running)"
+	echo "###############################################"
 	if [ ${#pkg_pids[@]} -eq 0 ]; then
-	    info_msg "  Waiting for available threads..."
+	    echo "    Waiting for available threads..."
 	else
 	    for pid in "${!pkg_pids[@]}"; do
 		local pkg="${pkg_pids[$pid]}"
@@ -165,7 +167,7 @@ run_scheduler() {
 		    fi
 		done
 
-		printf "    %-22s | PID: %-6s | Threads: %s\n" "$pkg" "$pid" "$score"
+		printf "%-22s | PID: %-6s | Threads: %s\n" "$pkg" "$pid" "$score"
 	    done
 	fi
 	info_msg "###############################################"
@@ -174,7 +176,8 @@ run_scheduler() {
     done
 
     echo -ne "\n\n\n"
-    sched_info_msg "All packages built"
+    stamp_time
+    sched_info_msg "[$REPO_ORG]-[$REPO_NAME]: Built in '$final_time'."
     return 0
 }
 
