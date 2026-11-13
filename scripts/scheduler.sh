@@ -176,6 +176,7 @@ run_scheduler() {
     done
 
     echo -ne "\n\n\n"
+    end_ts=$(date +%s)
     stamp_time
     sched_info_msg "[$REPO_ORG]-[$REPO_NAME]: Built in '$final_time'."
     return 0
