@@ -2,7 +2,7 @@
 
 # Grab Version
 LICHEN_VERSION=$(git rev-parse --short HEAD)
-LICHEN_CLEAN=$(git diff --quiet && echo "       " || echo '::dirty')
+LICHEN_CLEAN=$(git diff --quiet && echo "::main " || echo '::dirty')
 LICHEN_TARGET_ARCH=$1
 
 # Check for updates
