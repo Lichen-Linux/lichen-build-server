@@ -146,7 +146,7 @@ run_scheduler() {
 	echo ""
 	current_load=$(_scheduler_get_load)
 	print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "\n"
-	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress" "Pkgs"
+	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress   " "Pkgs"
 	echo -e "\n"
 
 	echo "###############################################"
@@ -170,8 +170,10 @@ run_scheduler() {
 		printf "%-22s | PID: %-6s | Threads: %s\n" "$pkg" "$pid" "$score"
 	    done
 	fi
-	info_msg "###############################################"
-
+	echo "###############################################"
+	echo ""
+	echo ""
+	echo "$(date)"
 	wait -n 2>/dev/null || sleep 0.2
     done
 
