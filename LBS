@@ -3,7 +3,12 @@
 # Grab Version
 LICHEN_VERSION=$(git rev-parse --short HEAD)
 LICHEN_CLEAN=$(git diff --quiet && echo "::main " || echo '::dirty')
-LICHEN_TARGET_ARCH=$1
+if [ $1 == "lock" ]; then
+    LICHEN_LOCK_VERSIONS=1
+    LICHEN_TARGET_ARCH=$2
+else
+    LICHEN_TARGET_ARCH=$1
+fi
 
 # Check for updates
 git remote update
@@ -28,7 +33,7 @@ fi
 source scripts/helpers.sh
 
 ###############################################
-# Shellton Build System - Blaire McArthur '26 #
+# Lichen Build Server   - Blaire McArthur '26 #
 # ------------------------------------------- #
 # This software is licensed under the GNU     #
 # GPLv3 license.                              #
@@ -48,7 +53,11 @@ fi
 source "$LICHEN_REPO/repository.lichen"
 
 # Check if an arch has been passed through
-if [ $# -eq 0 ]; then
+if [ -v LICHEN_LOCK_VERSIONS ]; then
+    info_msg "Locking package versions..."
+else
+    
+if [ $# -eq 0 ] || [ "$LICHEN_TARGET_ARCH" != "" ]; then
     warn_msg "No architecture passed. Defaulting to x86_64..."
     warn_msg "[ ./LBS <arch> ]"
     LICHEN_TARGET_ARCH="x86_64"
@@ -60,6 +69,7 @@ else
     info_msg "Target architecture: $LICHEN_TARGET_ARCH"
 fi
 
+fi
 echo "########################################"
 echo "# LICHEN BUILD SERVER | ${LICHEN_VERSION}${LICHEN_CLEAN} #"
 echo "########################################"
@@ -84,7 +94,6 @@ echo "########################################"
 echo "# LBS will now validate repo algae     #"
 echo "########################################"
 echo ""
-warn_msg "Depending on the speed of the remote(s) contained in the packages, this may take several minutes (looking at YOU gnu). Please be patient."
 echo ""
 echo ""
 LICHEN_REPO_ALGAE_CNT=$(find "$LICHEN_REPO" -type f -name *.algae | wc -l)
@@ -126,7 +135,7 @@ while IFS= read -r -d '' file; do
     elif [ $FILE_SUCCESS -eq 2 ]; then
 	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_NAME cannot end in '-dev'"
     elif [ $FILE_SUCCESS -eq 4 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_VER"
+	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_VER manually set. Please create a package.ver file containing LATEST_TAG=, then run ./LBS lock"
     elif [ $FILE_SUCCESS -eq 5 ]; then
 	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_URL"
     elif [ $FILE_SUCCESS -eq 6 ]; then
@@ -169,6 +178,27 @@ resolve_pkg() {
     STATE[$pkg]=2
     BUILD_ORDER+=("$pkg")
 }
+
+lock_pkg() {
+    local pkg=$1
+    local pkg_dir="${BUILDER_MAP[$pkg]%manifest.algae}"
+    source "${pkg_dir}package.ver"
+    if [ -f "$LICHEN_LOCK_DIR/$pkg.lock" ]; then
+	   rm -f "$LICHEN_LOCK_DIR/$pkg.lock"
+    fi
+    echo "$LATEST_TAG" >> "$LICHEN_LOCK_DIR/$pkg.lock"
+    unset LATEST_TAG
+}
+
+if [ -v LICHEN_LOCK_VERSIONS ]; then
+    for pkg in "${ALL_PKGS[@]}"; do
+	lock_pkg "$pkg"
+    done
+    info_msg "Done locking!"
+    exit 0
+fi
+
+
 echo ""
 echo "########################################"
 echo "# LBS will now resolve the global      #"
