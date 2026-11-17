@@ -182,12 +182,16 @@ resolve_pkg() {
 lock_pkg() {
     local pkg=$1
     local pkg_dir="${BUILDER_MAP[$pkg]%manifest.algae}"
-    source "${pkg_dir}package.ver"
-    echo "Latest tag for $pkg: $LATEST_TAG"
-    if [ -f "$LICHEN_LOCK_DIR/$pkg.lock" ]; then
-	   rm -f "$LICHEN_LOCK_DIR/$pkg.lock"
+    if ! [ -f "${pkg_dir}package.ver" ]; then
+	err_msg "Package $pkg missing package.ver!"
+    else
+	source "${pkg_dir}package.ver"
+	echo "Latest tag for $pkg: $LATEST_TAG"
+	if [ -f "$LICHEN_LOCK_DIR/$pkg.lock" ]; then
+	    rm -f "$LICHEN_LOCK_DIR/$pkg.lock"
+	fi
+	echo "$LATEST_TAG" >> "$LICHEN_LOCK_DIR/$pkg.lock"
     fi
-    echo "$LATEST_TAG" >> "$LICHEN_LOCK_DIR/$pkg.lock"
     unset LATEST_TAG
 }
 
