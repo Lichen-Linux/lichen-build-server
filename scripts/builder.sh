@@ -10,15 +10,17 @@ _log_msg() {
 }
 
 # Source the file
+PKG_DIR_NAME=$(basename "$(dirname "$1")")
+LOCK_FILE="${LICHEN_LOCK_DIR}/${PKG_DIR_NAME}.lock"
+LATEST_TAG="$(<"$LOCK_FILE")"
 source "$1"
 
 # Set up all variables
 PKG_THREADS=$2
 PKG_LOG_FILE="${LICHEN_LOG_DIR}/$PKG_NAME--$(date '+%B-%d-%Y--%I-%M%p').log"
-PKG_FULLNAME="${PKG_NAME}-${PKG_VER}"
+PKG_FULLNAME="${PKG_NAME}-${LATEST_TAG}"
 PKG_WORK_DIR="${LICHEN_WORK_DIR}/${PKG_FULLNAME}"
 PKG_DEST_DIR="${PKG_WORK_DIR}/DEST"
-
 mkdir -p "$PKG_WORK_DIR" "$PKG_DEST_DIR"
 
 _log_msg "#########################################"
@@ -97,10 +99,10 @@ cd "$SRC_PATH"
 
 # If git, pull and checkout VER
 if [ -v FLAG_GIT ]; then
-    _log_msg "Checking out tag - $PKG_VER"
+    _log_msg "Checking out tag - $LATEST_TAG"
     _log_msg ""
     git pull
-    git checkout "${PKG_VER}"
+    git checkout "${LATEST_TAG}"
 fi
 
 _log_msg "Starting build"
@@ -108,7 +110,7 @@ _log_msg ""
 _log_msg "-----------------------------------------------"
 _log_msg ""
 build 2>&1 | tee -a "$PKG_LOG_FILE"
-BLD_PASS=$?
+BLD_PASS=${PIPESTATUS[0]}
 if [ $BLD_PASS -ne 0 ]; then
     _log_msg "-----------------------------------------------"
     _log_msg "Build Fail!"
@@ -124,7 +126,7 @@ _log_msg ""
 echo "PKG_NAME=$PKG_NAME" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
 echo "PKG_PRETTY=$PKG_PRETTY" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
 echo "PKG_DESC=$PKG_DESC" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
-echo "PKG_VER=$PKG_VER" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
+echo "PKG_VER=$LATEST_TAG" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
 echo "PKG_CHKSUM=$(sha512sum ${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg | head -c 128)" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
 
 _log_msg "Finished build."

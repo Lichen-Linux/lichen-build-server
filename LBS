@@ -4,7 +4,7 @@
 LICHEN_VERSION=$(git rev-parse --short HEAD)
 LICHEN_CLEAN=$(git diff --quiet && echo "::main " || echo '::dirty')
 
-if [ $1 == "lock" ]; then
+if [ "$1" == "lock" ]; then
     LICHEN_LOCK_VERSIONS=1
 else
     LICHEN_TARGET_ARCH=$1

@@ -7,6 +7,7 @@ export LICHEN_LOG_DIR="${LICHEN_LOG_DIR}"
 export LICHEN_CACHE_DIR="${LICHEN_CACHE_DIR}"
 export LICHEN_META_DIR="${LICHEN_META_DIR}"
 export LICHEN_PKG_DIR="${LICHEN_PKG_DIR}"
+export LICHEN_LOCK_DIR="${LICHEN_LOCK_DIR}"
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     echo "This script must be sourced in order to function correctly."
