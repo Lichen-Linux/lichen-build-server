@@ -18,7 +18,7 @@ elif [[ $PKG_NAME != $PKG_DIR_NAME ]]; then
     exit 3
 fi
 
-if ! [ -v PKG_VER ]; then
+if [ -v PKG_VER ]; then
     exit 4
 fi
 

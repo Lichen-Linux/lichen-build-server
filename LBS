@@ -3,9 +3,9 @@
 # Grab Version
 LICHEN_VERSION=$(git rev-parse --short HEAD)
 LICHEN_CLEAN=$(git diff --quiet && echo "::main " || echo '::dirty')
+
 if [ $1 == "lock" ]; then
     LICHEN_LOCK_VERSIONS=1
-    LICHEN_TARGET_ARCH=$2
 else
     LICHEN_TARGET_ARCH=$1
 fi
@@ -183,6 +183,7 @@ lock_pkg() {
     local pkg=$1
     local pkg_dir="${BUILDER_MAP[$pkg]%manifest.algae}"
     source "${pkg_dir}package.ver"
+    echo "Latest tag for $pkg: $LATEST_TAG"
     if [ -f "$LICHEN_LOCK_DIR/$pkg.lock" ]; then
 	   rm -f "$LICHEN_LOCK_DIR/$pkg.lock"
     fi
