@@ -55,7 +55,7 @@ for threads in "${THD_CNTS[@]}"; do
     info_msg "Building $pkg_dir with $threads threads..."
     sleep 5
     start_time=$(date +%s)
-    ./../scripts/builder.sh "$pkg" "${THD_CNTS[threads]}"
+    ./../scripts/builder.sh "$pkg" "$threads"
     end_time=$(date +%s)
     total_time=$(( end_time - start_time ))
     total_mins=$(( total_time / 60 ))
