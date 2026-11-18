@@ -69,5 +69,5 @@ for threads in "${THD_CNTS[@]}"; do
     rm -rf "${LICHEN_PKG_DIR}"
     mkdir -p "${LICHEN_CACHE_DIR}" "${LICHEN_PKG_DIR}"
 done
-
+cat "$LICHEN_LOG_DIR/$pkg_dir.log"
 info_msg "All runs finished."
