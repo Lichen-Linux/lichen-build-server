@@ -65,8 +65,8 @@ for threads in "${THD_CNTS[@]}"; do
     printed_time=$(printf "%02d:%02d" "$total_mins" "$total_secs")
     info_msg "Finished using $threads threads in '$printed_time'." >> "$LICHEN_LOG_DIR/$pkg_dir.log"
     info_msg "Cleaning up..."
-    rm -rf "${LICHEN_CACHE_DIR}"
-    rm -rf "${LICHEN_PKG_DIR}"
+    rm -rf "${LICHEN_CACHE_DIR}/*"
+    rm -rf "${LICHEN_PKG_DIR}/*"
 done
 
 info_msg "All runs finished."
