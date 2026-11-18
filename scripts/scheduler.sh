@@ -121,12 +121,21 @@ run_scheduler() {
 		priority="${priority_map_ref[$pkg]:-5}"
 		path="${builder_map_ref[$pkg]}"
 		# Required slots = % of MAX_JOBS
-		score=$(( (LICHEN_MAX_JOBS * priority) / 100 ))
-		[[ $score -lt 1 ]] && score=1 # Make sure that the package takes at least 1 thread
-		[[ $score -gt $LICHEN_MAX_JOBS ]] && score=$LICHEN_MAX_JOBS # Clamp to max jobs (this shouldn't happen permitted no package lists over 100%, but let's just cover it)
+		[[ $priority -lt 1 ]] && priority=1 # Make sure that the package takes at least 1 thread
+		[[ $priority -gt $LICHEN_MAX_JOBS ]] && score=$LICHEN_MAX_JOBS # Clamp to max jobs (this shouldn't happen permitted no package lists over 100%, but let's just cover it)
 
+		min=$(( (priority + 1) / 2 ))
+		
 		current_load=$(_scheduler_get_load)
-		if [[ $((current_load + score)) -le "$LICHEN_MAX_JOBS" ]]; then
+		free_threads=$(( LICHEN_MAX_JOBS - current_load ))
+		if [[ $((current_load + priority)) -le "$LICHEN_MAX_JOBS" ]]; then
+		    if (( free_threads >= priority )); then
+			score=$priority
+		    elif (( free_threads >= min )); then
+			score=$free_threads
+		    else
+			continue
+		    fi
 		    pkg_state[$pkg]="IN_PROGRESS"
 
 		    (
