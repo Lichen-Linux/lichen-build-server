@@ -52,8 +52,7 @@ for threads in "${THD_CNTS[@]}"; do
 done
 
 for threads in "${THD_CNTS[@]}"; do
-    current_step=$((threads + 1))
-    info_msg "Building $pkg_dir with ${THD_CNTS[threads]} threads..."
+    info_msg "Building $pkg_dir with $threads threads..."
     sleep 5
     start_time=$(date +%s)
     ./../scripts/builder.sh "$pkg" "${THD_CNTS[threads]}"
@@ -62,7 +61,7 @@ for threads in "${THD_CNTS[@]}"; do
     total_mins=$(( total_time / 60 ))
     total_secs=$(( total_time % 60 ))
     printed_time=$(printf "%02:%02" "$total_mins" "$total_secs")
-    info_msg "Run '$current_step' finished with ${THD_CNTS[threads]} threads in '$printed_time'." >> "$LICHEN_LOG_DIR/$pkg_dir.log"
+    info_msg "Finished with ${THD_CNTS[threads]} threads in '$printed_time'." >> "$LICHEN_LOG_DIR/$pkg_dir.log"
 done
 
 info_msg "All runs finished."
