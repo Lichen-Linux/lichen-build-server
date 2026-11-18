@@ -62,6 +62,8 @@ for threads in "${THD_CNTS[@]}"; do
     total_secs=$(( total_time % 60 ))
     printed_time=$(printf "%02:%02" "$total_mins" "$total_secs")
     info_msg "Finished with ${THD_CNTS[threads]} threads in '$printed_time'." >> "$LICHEN_LOG_DIR/$pkg_dir.log"
+    info_msg "Cleaning up..."
+    rm -rf "${LICHEN_CACHE_DIR}"
 done
 
 info_msg "All runs finished."
