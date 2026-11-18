@@ -35,6 +35,8 @@ info_msg "Locking package"
 
 pkg="$1"
 pkg_dir=$(basename "$(dirname "$pkg")")
+pkg_ver="${pkg_dir%manifest.algae}package.ver"
+source "$pkg_ver"
 info_msg "Package Name: $pkg_dir"
 info_msg "Lock dir: $LICHEN_LOCK_DIR/$pkg_dir.lock"
 echo "$LATEST_TAG" >> "$LICHEN_LOCK_DIR/$pkg_dir.lock"
