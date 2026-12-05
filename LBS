@@ -181,7 +181,7 @@ resolve_pkg() {
 
 lock_pkg() {
     local pkg=$1
-    local pkg_dir="${BUILDER_MAP[$pkg]%manifest.algae}"
+    local pkg_dir="$(dirname "${BUILDER_MAP[$pkg]}")"
     if ! [ -f "${pkg_dir}package.ver" ]; then
 	err_msg "Package $pkg missing package.ver!"
     else
