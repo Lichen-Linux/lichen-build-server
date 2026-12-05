@@ -182,10 +182,10 @@ resolve_pkg() {
 lock_pkg() {
     local pkg=$1
     local pkg_dir="$(dirname "${BUILDER_MAP[$pkg]}")"
-    if ! [ -f "${pkg_dir}package.ver" ]; then
+    if ! [ -f "${pkg_dir}/package.ver" ]; then
 	err_msg "Package $pkg missing package.ver!"
     else
-	source "${pkg_dir}package.ver"
+	source "${pkg_dir}/package.ver"
 	echo "Latest tag for $pkg: $LATEST_TAG"
 	if [ -f "$LICHEN_LOCK_DIR/$pkg.lock" ]; then
 	    rm -f "$LICHEN_LOCK_DIR/$pkg.lock"
