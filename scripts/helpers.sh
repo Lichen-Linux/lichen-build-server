@@ -86,7 +86,11 @@ load_config() {
 }   
 
 lichen_init() {
-    LICHEN_BASE_DIR="$HOME/LBS/${REPO_ORG}/${REPO_NAME}-${LICHEN_TARGET_ARCH}"
+    if [ -v LICHEN_TARGET_ARCH ]; then
+	LICHEN_BASE_DIR="$HOME/LBS/${REPO_ORG}/${REPO_NAME}-${LICHEN_TARGET_ARCH}"
+    else
+	LICHEN_BASE_DIR="$HOME/LBS/${REPO_ORG}/${REPO_NAME}"
+    fi
     LICHEN_BUILD_DIR="${LICHEN_BASE_DIR}/build"
     LICHEN_LOG_DIR="${LICHEN_BUILD_DIR}/logs"
     LICHEN_PKG_DIR="${LICHEN_BASE_DIR}/packages"
