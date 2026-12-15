@@ -121,7 +121,7 @@ fi
 
 if [ -v FLAG_META ]; then
     mkdir -p "${LICHEN_PKG_DIR}/${PKG_FULLNAME}"
-    cp -ra "$PKG_WORK_DIR/*" "${LICHEN_PKG_DIR}/${PKG_FULLNAME}"
+    cp -ra "$PKG_DEST_DIR/*" "${LICHEN_PKG_DIR}/${PKG_FULLNAME}"
     exit 0
 fi
     
