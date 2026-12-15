@@ -61,18 +61,12 @@ if [ ! -d "$SRC_PATH" ]; then
 	exit 1
     fi
 
-    # Check if the upstream actually works
-    if [ -v FLAG_PREPACKAGED ]; then
-	   
-       if ! curl -o /dev/null -s -f -L -r 0-0 "$PKG_URL"; then
-            _log_msg "!!! PKG_URL failed to curl! !!!"
-	    _log_msg ""
-	    exit 1
-       fi
-    fi
 	 
     if [ -v FLAG_PREPACKAGED ]; then
-	curl -L -o "$SRC_PATH" "$PKG_URL"
+	if ! curl -fSL -o "$SRC_PATH" "$PKG_URL"; then
+	    _log_msg "!!! PKG_URL failed to curl: [$PKG_URL] !!!"
+	    return 1
+	fi
     elif [ -v FLAG_GIT ]; then
 	git clone "$PKG_URL" "$SRC_PATH"
     fi
