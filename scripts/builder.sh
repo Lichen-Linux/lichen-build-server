@@ -33,7 +33,12 @@ _log_msg ""
 _log_msg ""
 _log_msg ""
 
-SRC_ARCHIVE="$(basename "$PKG_URL")"
+if [ -v FLAG_META ]; then
+    SRC_ARCHIVE="$PKG_NAME"
+else
+    SRC_ARCHIVE="$(basename "$PKG_URL")"
+fi
+
 SRC_PATH="${LICHEN_CACHE_DIR}/${SRC_ARCHIVE}"
 
 # Check if the source is already cached
@@ -46,6 +51,9 @@ if [ ! -d "$SRC_PATH" ]; then
 	_log_msg ""
     elif [ -v FLAG_GIT ]; then
 	_log_msg "Cloning upstream..."
+	_log_msg ""
+    elif [ -v FLAG_META ]; then
+	_log_msg "Package has no upstream, creating working directory..."
 	_log_msg ""
     else
 	_log_msg "!!! Package does not have a flag for upstream type! use FLAG_GIT=1 or FLAG_PREPACKAGED=1 !!!"
@@ -117,6 +125,12 @@ if [ $BLD_PASS -ne 0 ]; then
     exit 1
 fi
 
+if [ -v FLAG_META ]; then
+    mkdir -p "${LICHEN_PKG_DIR}/${PKG_FULLNAME}"
+    cp -ra "$PKG_WORK_DIR/*" "${LICHEN_PKG_DIR}/${PKG_FULLNAME}"
+    exit 0
+fi
+    
 tar -I 'zstd --ultra -22' -cf "${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg" -C "$PKG_DEST_DIR" .
 cp "${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg" "${LICHEN_PKG_DIR}/${PKG_FULLNAME}.lpkg"
 

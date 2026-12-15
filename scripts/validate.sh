@@ -22,7 +22,7 @@ if [ -v PKG_VER ]; then
     exit 4
 fi
 
-if ! [ -v PKG_URL ]; then
+if ! [ -v PKG_URL ] && [ -v FLAG_META ]; then
     exit 5
 elif [[ $PKG_URL != https://* ]]; then
     exit 6
@@ -34,6 +34,10 @@ fi
 
 if ! declare -F build >/dev/null; then
     exit 8
+fi
+
+if ! [ -v FLAG_META ] && ! [ -v PKG_URL ]; then
+    exit 9
 fi
 
 exit 0
