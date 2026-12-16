@@ -141,5 +141,10 @@ echo "PKG_CHKSUM=$(sha512sum ${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg | head -c 128)
 
 _log_msg "Finished build."
 _log_msg ""
+_log_msg "Cleaning up..."
+_log_msg ""
+
+# Added after I ran out of space building the kernel. No real need to keep this stuff around if the package succeeds
+rm -rf "$SRC_PATH" "$PKG_WORK_DIR"
 
 exit 0
