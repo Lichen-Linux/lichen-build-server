@@ -11,6 +11,8 @@ _log_msg() {
 
 # Source the file
 PKG_DIR_NAME=$(basename "$(dirname "$1")")
+# Need this for using files in the algae dir
+PKG_SRC_LOC=$(dirname "$1")
 LOCK_FILE="${LICHEN_LOCK_DIR}/${PKG_DIR_NAME}.lock"
 LATEST_TAG="$(<"$LOCK_FILE")"
 source "$1"
