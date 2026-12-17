@@ -37,6 +37,7 @@ _log_msg ""
 
 if [ -v FLAG_META ]; then
     SRC_ARCHIVE="$PKG_NAME"
+    mkdir -p "${LICHEN_CACHE_DIR}/${SRC_ARCHIVE}"
 else
     SRC_ARCHIVE="$(basename "$PKG_URL")"
 fi
@@ -72,7 +73,6 @@ if [ ! -d "$SRC_PATH" ]; then
     elif [ -v FLAG_GIT ]; then
 	git clone "$PKG_URL" "$SRC_PATH"
     fi
-
 else
     _log_msg "Source already cached."
 fi
@@ -123,7 +123,7 @@ fi
 
 if [ -v FLAG_META ]; then
     mkdir -p "${LICHEN_PKG_DIR}/${PKG_FULLNAME}"
-    cp -ra "$PKG_DEST_DIR/*" "${LICHEN_PKG_DIR}/${PKG_FULLNAME}/"
+    mv "$PKG_DEST_DIR/*" "${LICHEN_PKG_DIR}/${PKG_FULLNAME}/"
     exit 0
 fi
     
