@@ -7,5 +7,9 @@
 # Repository Root Directory
 LICHEN_REPO=""
 
+# Lichen Package Store Directory (This is where builds happen and packages live).
+LBS_PACKAGE_STORE="$HOME"
+
 # Max number of parallel builds at a time (typically leave this set to $nproc)
 LICHEN_MAX_JOBS=$(nproc)
+
