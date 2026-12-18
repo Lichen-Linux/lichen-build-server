@@ -122,8 +122,7 @@ if [ $BLD_PASS -ne 0 ]; then
 fi
 
 if [ -v FLAG_META ]; then
-    mkdir -p "${LICHEN_PKG_DIR}/${PKG_FULLNAME}"
-    mv "$PKG_DEST_DIR/*" "${LICHEN_PKG_DIR}/${PKG_FULLNAME}/"
+    _log_msg "End metapackage"
     exit 0
 fi
     
