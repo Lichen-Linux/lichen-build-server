@@ -5,6 +5,8 @@
 #   - $1 => Algae
 #   - $2 => Pkg Thread Alloc
 
+set -e
+
 _log_msg() {
     echo "$1" >> "$PKG_LOG_FILE"
 }
