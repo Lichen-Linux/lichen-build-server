@@ -95,6 +95,7 @@ if [ -v FLAG_PREPACKAGED ]; then
     elif [ -f "$SRC_PATH" ]; then
 	_log_msg "Extracting $SRC_PATH"
 	_log_msg ""
+	mkdir -p "${SRC_PATH}.tmp"
 	tar -xf "$SRC_PATH" -C "${SRC_PATH}.tmp"
 	rm -f "$SRC_PATH"
 	mv "${SRC_PATH}.tmp" "${SRC_PATH}"
