@@ -95,7 +95,7 @@ if [ -v FLAG_PREPACKAGED ]; then
     elif [ -f "$SRC_PATH" ]; then
 	_log_msg "Extracting $SRC_PATH"
 	_log_msg ""
-	tar -xf "$SRC_PATH" --one-top-level="${SRC_PATH}.tmp" --strip-components 1
+	tar -xf "$SRC_PATH" -C "${SRC_PATH}.tmp"
 	rm -f "$SRC_PATH"
 	mv "${SRC_PATH}.tmp" "${SRC_PATH}"
     fi
