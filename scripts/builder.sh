@@ -103,12 +103,14 @@ fi
 
 cd "$SRC_PATH"
 
-# If git, pull and checkout VER
+# If git, FETCH and checkout VER
 if [ -v FLAG_GIT ]; then
     _log_msg "Checking out tag - $LATEST_TAG"
     _log_msg ""
-    git pull
-    git checkout "${LATEST_TAG}"
+    git fetch origin --tags --force
+    git reset --hard
+    git clean -fdx
+    git checkout -f "${LATEST_TAG}"
 fi
 
 _log_msg "Starting build"
