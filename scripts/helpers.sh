@@ -21,7 +21,6 @@ print_bar() {
     echo -ne "\r${PRETEXT}: [\033[0;32m${block_sub_bar}\033[0m${empty_sub_bar}] -- [$current/$total] ${POSTTEXT}${END_CHAR}"
 }
 
-
 err_msg() {
     echo -e "\033[31m[XXX]\033[0m $1"
 }
@@ -46,6 +45,32 @@ sched_warn_msg() {
     echo -e "\033[33m[SCHEDULER]:\033[0m $1"
 }
 
+check_git_tag() {
+    # $1 = Git Directory
+    # $2 = If set to any value, treats the update as needing a relaunch
+    git -C "$1" remote update
+    update_selected=0
+    if ! git -C "$1" status -uno | grep -i "up to date"; then
+	read -p "There is an update available, update now? (Y/n): " choice
+
+	case $choice in
+	    [Yy]* ) update_selected=1 ;;
+	    [Nn]* ) update_selected=0 ;;
+	    *) update_selected=1 ;;
+	esac
+
+	if [ $update_selected -eq 1 ]; then
+	    git -C "$1" pull
+	    if [ -z $2 ]; then
+		echo "Please re-launch LBS."
+		exit 0
+	    fi
+	    echo "Update finished."
+        else
+	    echo "Skipping update."
+	fi
+    fi
+}	
 
 stamp_time() {
     elapsed_time=$(( end_ts - init_ts ))
@@ -101,6 +126,7 @@ lichen_init() {
     LICHEN_LOCK_DIR="${LBS_PACKAGE_STORE}/LBS/${REPO_ORG}/${REPO_NAME}/lock"
     LICHEN_BUILD_STATE_DIR="${LICHEN_BUILD_DIR}/sched_state"
     mkdir -p "$LICHEN_BASE_DIR" "$LICHEN_BUILD_DIR" "$LICHEN_LOG_DIR" "$LICHEN_PKG_DIR" "$LICHEN_META_DIR" "$LICHEN_CACHE_DIR" "$LICHEN_WORK_DIR" "$LICHEN_UPDATES_DIR" "$LICHEN_LOCK_DIR"
+    INIT_SUCCESS=$?
     if [ -d "$LICHEN_BUILD_STATE_DIR" ]; then
 	rm -rf "$LICHEN_BUILD_STATE_DIR"
     fi

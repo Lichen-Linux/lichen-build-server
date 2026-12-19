@@ -10,27 +10,9 @@ else
     LICHEN_TARGET_ARCH=$1
 fi
 
-# Check for updates
-git remote update
-update_selected=0
-if ! git status -uno | grep -i "up to date"; then
-    read -p "There is an update available, update now? (Y/n):- " choice
-
-    case $choice in
-	[Yy]* ) update_selected=1 ;;
-	[Nn]* ) update_selected=0 ;;
-	*) update_selected=1 ;;
-    esac
-    
-	if [ $update_selected -eq 1 ]; then
-	    git pull
-	    echo "Please re-launch LBS."
-	    exit 0
-	fi
-	echo "Skipping update."
-fi
-
 source scripts/helpers.sh
+
+check_git_tag . .
 
 ###############################################
 # Lichen Build Server   - Blaire McArthur '26 #
@@ -77,7 +59,7 @@ echo ""
 
 # Init the directories
 lichen_init
-INIT_SUCCESS=$?
+
 if [ $INIT_SUCCESS -ne 0 ]; then
     err_msg "FATAL: Couldn't create necessary directories for Lichen."
     echo ""
