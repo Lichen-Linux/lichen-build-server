@@ -179,8 +179,9 @@ lock_pkg() {
 
 if [ -v LICHEN_LOCK_VERSIONS ]; then
     for pkg in "${ALL_PKGS[@]}"; do
-	lock_pkg "$pkg"
+	lock_pkg "$pkg" &
     done
+    wait
     info_msg "Done locking!"
     exit 0
 fi
