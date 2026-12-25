@@ -34,7 +34,9 @@ warn_msg() {
 }
 
 sched_info_msg() {
-    echo -e "\033[0;32m[SCHEDULER]:\033[0m $1"
+    if ! [ -v LICHEN_SUPRESS_SCHEDULER_MESSAGES ]; then
+	echo -e "\033[0;32m[SCHEDULER]:\033[0m $1"
+    fi
 }
 
 sched_err_msg() {
