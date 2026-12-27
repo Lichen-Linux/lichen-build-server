@@ -2,6 +2,7 @@
 
 A modular, and extensible build system for binary-release package managers.
 
+Development is now continued on Github due to Codeberg's unusably low speeds and uptime (yes, somehow Github is better)
 
 ## OUTLINE: Branch: modular_refactor
 
