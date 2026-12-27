@@ -13,3 +13,20 @@ LBS_PACKAGE_STORE="$HOME"
 # Max number of parallel builds at a time (typically leave this set to $nproc)
 LICHEN_MAX_JOBS=$(nproc)
 
+##############################
+#  Additional Config Options #
+##############################
+
+
+# LICHEN_SUPRESS_SCHEDULER_MESSAGES=1
+# This will suppress all messages from the scheduler, cleaning up terminal output
+
+# NOTE: Updating is only as fast as your git remote. These can cause *serious* slowdowns if using a slow host.
+
+# LICHEN_AUTO_UPDATE=true
+# Behavior: Unset=Nag, true=auto-update LBS, false=never update LBS
+
+# LICHEN_AUTO_UPDATE_REPO=true
+# Behavior: Same as LICHEN_AUTO_UPDATE but for the repository
+
+

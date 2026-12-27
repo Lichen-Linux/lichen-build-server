@@ -12,8 +12,6 @@ fi
 
 source scripts/helpers.sh
 
-check_git_tag . .
-
 ###############################################
 # Lichen Build Server   - Blaire McArthur '26 #
 # ------------------------------------------- #
@@ -30,6 +28,18 @@ if [ -z "$LICHEN_REPO" ]; then
     echo ""
     err_msg "Please set 'LICHEN_REPO' in config.lichen"
     exit 1
+fi
+
+if [ -v LICHEN_AUTO_UPDATE ]; then
+    if [[ "$LICHEN_AUTO_UPDATE" == "true" ]]; then
+	git pull
+	echo "Re-launch LBS."
+	exit 0
+    else
+	echo "Skipping update"
+    fi
+else
+    check_git_tag . .
 fi
 
 source "$LICHEN_REPO/repository.lichen"
