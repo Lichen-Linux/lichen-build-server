@@ -198,6 +198,7 @@ for pkg in "${ALL_PKGS[@]}"; do
 done
 echo ""
 echo ""
+sleep 5
 info_msg "Resolved Build Queue:"
 for i in "${!BUILD_ORDER[@]}"; do
     info_msg "    $((i+1)). ${BUILD_ORDER[$i]}"
