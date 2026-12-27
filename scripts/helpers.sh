@@ -50,9 +50,15 @@ sched_warn_msg() {
 check_git_tag() {
     # $1 = Git Directory
     # $2 = If set to any value, treats the update as needing a relaunch
+    # $3 = If set to any value, forces update
     git -C "$1" remote update
     update_selected=0
     if ! git -C "$1" status -uno | grep -i "up to date"; then
+	if [ -z $3 ]; then
+	    git -C "$1" pull
+	    echo "Please re-launch LBS."
+	    exit 0
+	fi
 	read -p "There is an update available, update now? (Y/n): " choice
 
 	case $choice in
