@@ -168,7 +168,7 @@ lock_pkg() {
 	err_msg "Package $pkg missing package.ver!"
     else
 	source "${pkg_dir}/package.ver"
-	echo "Latest tag for $pkg: $LATEST_TAG"
+	echo "Locked package '$pkg' @ $LATEST_TAG"
 	if [ -f "$LICHEN_LOCK_DIR/$pkg.lock" ]; then
 	    rm -f "$LICHEN_LOCK_DIR/$pkg.lock"
 	fi
