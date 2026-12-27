@@ -54,7 +54,7 @@ check_git_tag() {
     git -C "$1" remote update
     update_selected=0
     if ! git -C "$1" status -uno | grep -i "up to date"; then
-	if [ -z $3 ]; then
+	if ! [[ -n "$3" ]]; then
 	    git -C "$1" pull
 	    echo "Please re-launch LBS."
 	    exit 0
@@ -69,7 +69,7 @@ check_git_tag() {
 
 	if [ $update_selected -eq 1 ]; then
 	    git -C "$1" pull
-	    if [ -z $2 ]; then
+	    if [[ -n "$2" ]]; then
 		echo "Please re-launch LBS."
 		exit 0
 	    fi

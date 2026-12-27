@@ -40,6 +40,16 @@ else
     check_git_tag . .
 fi
 
+if [ -v LICHEN_AUTO_UPDATE_REPO ]; then
+    if [[ "$LICHEN_AUTO_UPDATE_REPO" == "true" ]]; then
+	check_git_tag "$LICHEN_REPO" . !
+    else
+	echo "Skipping repo update"
+    fi
+else
+    check_git_tag "$LICHEN_REPO" .
+fi
+
 source "$LICHEN_REPO/repository.lichen"
 
 # Check if an arch has been passed through
