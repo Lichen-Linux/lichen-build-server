@@ -4,8 +4,11 @@
 # This must contain two arguments
 #   - $1 => Algae
 #   - $2 => Pkg Thread Alloc
+#   - $3 => Repo Location
 
 set -e
+
+
 
 _log_msg() {
     echo "$1" >> "$PKG_LOG_FILE"
@@ -25,6 +28,7 @@ PKG_LOG_FILE="${LICHEN_LOG_DIR}/$PKG_NAME--$(date '+%B-%d-%Y--%I-%M%p').log"
 PKG_FULLNAME="${PKG_NAME}--${LATEST_TAG}"
 PKG_WORK_DIR="${LICHEN_WORK_DIR}/${PKG_FULLNAME}"
 PKG_DEST_DIR="${PKG_WORK_DIR}/DEST"
+PKG_REPO_LOC="$3"
 mkdir -p "$PKG_WORK_DIR" "$PKG_DEST_DIR"
 
 _log_msg "#########################################"
