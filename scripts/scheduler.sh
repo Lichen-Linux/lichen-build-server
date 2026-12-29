@@ -31,6 +31,52 @@ _scheduler_get_load() {
     echo "$load"
 }
 
+draw_tui() {
+    # Clear the screen
+	echo -ne "\033[2J\033[H"
+	echo ""
+	echo ""
+	info_msg "LBS | Building [$REPO_ORG] - [$REPO_NAME]"
+	echo ""
+	echo ""
+	echo ""
+	echo ""
+	echo ""
+	echo ""
+	current_load=$(_scheduler_get_load)
+	print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "\n"
+	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress   " "Pkgs"
+	echo -e "\n"
+
+	echo "###############################################"
+	echo "Active Builds (${#pkg_pids[@]} running)"
+	echo "###############################################"
+	if [ ${#pkg_pids[@]} -eq 0 ]; then
+	    echo "    Waiting for available threads..."
+	else
+	    for pid in "${!pkg_pids[@]}"; do
+		local pkg="${pkg_pids[$pid]}"
+		local score="?"
+
+		# Get thread score from file
+		for f in "$LICHEN_BUILD_STATE_DIR"/${pid}_*; do
+		    if [[ -e "$f" ]]; then
+			score="${f##*_}"
+			break
+		    fi
+		done
+
+		printf "%-22s | PID: %-6s | Threads: %s\n" "$pkg" "$pid" "$score"
+	    done
+	fi
+	echo "###############################################"
+	echo ""
+	echo ""
+	echo "$(date)"
+	wait -n 2>/dev/null || sleep 0.2	
+}
+
+
 run_scheduler() {
     sched_info_msg "Initializing..."
     
@@ -56,13 +102,7 @@ run_scheduler() {
     sched_info_msg "Initialized!"
     init_ts=$(date +%s)
     while true; do
-	# Clear the screen
-	echo -ne "\033[2J\033[H"
-	echo ""
-	echo ""
-	info_msg "LBS | Building [$REPO_ORG] - [$REPO_NAME]"
-	echo ""
-	echo ""
+	
 	# kill finished bg jobs
 	if [[ -d "$LICHEN_BUILD_STATE_DIR" ]] && compgen -G "$LICHEN_BUILD_STATE_DIR/*" > /dev/null; then
 	    local pid_file pid
@@ -150,41 +190,7 @@ run_scheduler() {
 	    fi
 	done
 	"$all_done" && break
-	echo ""
-	echo ""
-	echo ""
-	echo ""
-	current_load=$(_scheduler_get_load)
-	print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "\n"
-	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress   " "Pkgs"
-	echo -e "\n"
-
-	echo "###############################################"
-	echo "Active Builds (${#pkg_pids[@]} running)"
-	echo "###############################################"
-	if [ ${#pkg_pids[@]} -eq 0 ]; then
-	    echo "    Waiting for available threads..."
-	else
-	    for pid in "${!pkg_pids[@]}"; do
-		local pkg="${pkg_pids[$pid]}"
-		local score="?"
-
-		# Get thread score from file
-		for f in "$LICHEN_BUILD_STATE_DIR"/${pid}_*; do
-		    if [[ -e "$f" ]]; then
-			score="${f##*_}"
-			break
-		    fi
-		done
-
-		printf "%-22s | PID: %-6s | Threads: %s\n" "$pkg" "$pid" "$score"
-	    done
-	fi
-	echo "###############################################"
-	echo ""
-	echo ""
-	echo "$(date)"
-	wait -n 2>/dev/null || sleep 0.2
+	draw_tui
     done
 
     echo -ne "\n\n\n"
