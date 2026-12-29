@@ -190,8 +190,8 @@ run_scheduler() {
 	    fi
 	done
 	"$all_done" && break
-	wait -n 2>/dev/null || sleep 0.2
 	draw_tui
+	wait -n 2>/dev/null || sleep 0.2
     done
 
     echo -ne "\n\n\n"
