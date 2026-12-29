@@ -43,8 +43,8 @@ draw_tui() {
     current_load=$(_scheduler_get_load)
     printf -v now '%(%a %b %d %H:%M:%S %Z %Y)T' -1
     header=$(info_msg "LBS | Building [$REPO_ORG] - [$REPO_NAME]")
-    bar_util=$(print_bar -v "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "" "")
-    bar_prog=$(print_bar -v "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress   " "Pkgs" "" "")
+    bar_util=$(print_bar -v "$bar_util" "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "" "")
+    bar_prog=$(print_bar -v "$bar_prog" "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress   " "Pkgs" "" "")
 
     local frame=$'\033[?2026h\033[H'
     frame+="${clr}${nl}${clr}${nl}"
