@@ -57,7 +57,7 @@ draw_tui() {
     else
 	for pid in "${!pkg_pids[@]}"; do
 	    pkg="${pkg_pids[$pid]}"
-	    printf -v row '%-40s | PID: %-6s' "$pkg" "$pid"
+	    printf -v row '%-36s | PID: %-6s' "$pkg" "$pid"
 	    frame+="${row}${clr}${nl}"
 	done
     fi
