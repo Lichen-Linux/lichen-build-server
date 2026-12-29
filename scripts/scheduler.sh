@@ -73,7 +73,7 @@ draw_tui() {
 	echo ""
 	echo ""
 	echo "$(date)"
-	wait -n 2>/dev/null || sleep 0.2	
+	
 }
 
 
@@ -190,6 +190,7 @@ run_scheduler() {
 	    fi
 	done
 	"$all_done" && break
+	wait -n 2>/dev/null || sleep 0.2
 	draw_tui
     done
 
