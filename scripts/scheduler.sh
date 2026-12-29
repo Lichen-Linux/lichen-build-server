@@ -32,7 +32,6 @@ _scheduler_get_load() {
 }
 
 draw_tui() {
-    local current_load=0
     local now header bar_util bar_prog pid pkg score row
     local clr=$'\033[K'
     local nl=$'\n'
@@ -40,7 +39,7 @@ draw_tui() {
     # Get all of this ready beforehand and draw the whole thing at once
     # Very tired of the flicker and this code was VERY sloppy to begin with
     
-    current_load=$(_scheduler_get_load)
+    local current_load=$(_scheduler_get_load)
     printf -v now '%(%a %b %d %H:%M:%S %Z %Y)T' -1
     header=$(info_msg "LBS | Building [$REPO_ORG] - [$REPO_NAME]")
     bar_util=$(print_bar -v "$bar_util" "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "" "")
@@ -58,7 +57,7 @@ draw_tui() {
     else
 	for pid in "${!pkg_pids[@]}"; do
 	    pkg="${pkg_pids[$pid]}"
-	    score="${pkg_scores[$pid]:-?}"
+	    score="${priority_map_ref[$pid]:-?}"
 	    printf -v row '%-22s | PID: %-6s | Threads: %s' "$pkg" "$pid" "$score"
 	    frame+="${row}${clr}${nl}"
 	done
