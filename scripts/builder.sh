@@ -155,27 +155,10 @@ fi
 
 if [ -v FLAG_META ]; then
     _log_msg "End metapackage"
-    exit 0
+#    exit 0
 fi
-    
-tar -I 'zstd --ultra -22' -cf "${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg" -C "$PKG_DEST_DIR" .
-cp "${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg" "${LICHEN_PKG_DIR}/${PKG_FULLNAME}.lpkg"
 
-# Create meta
-_log_msg "Creating Metadata"
-_log_msg ""
-echo "PKG_NAME=$PKG_NAME" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
-echo "PKG_PRETTY=$PKG_PRETTY" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
-echo "PKG_DESC=$PKG_DESC" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
-echo "PKG_VER=$LATEST_TAG" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
-echo "PKG_CHKSUM=$(sha512sum ${PKG_WORK_DIR}/${PKG_FULLNAME}.lpkg | head -c 128)" >> "${LICHEN_META_DIR}/${PKG_FULLNAME}.meta"
+assemble_package
 
-_log_msg "Finished build."
-_log_msg ""
-_log_msg "Cleaning up..."
-_log_msg ""
-
-# Added after I ran out of space building the kernel. No real need to keep this stuff around if the package succeeds
 rm -rf "$SRC_PATH" "$PKG_WORK_DIR"
-
 exit 0
