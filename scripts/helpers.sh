@@ -1,24 +1,47 @@
 #!/usr/bin/env bash
 
 print_bar() {
-    bar_len=30
-    bar_block="#"
-    bar_empty=" "
-    bar_p_scale=2
+    # Goal is to stay compatible with the new drawing style for sched but also
+    # work in the locking process.
+    local _out=""
+    if [[ "$1" == "-v" ]]; then
+	_out="$2"
+	shift 2
+    fi
 
-    current="$1"
-    total="$2"
-    PRETEXT="$3"
-    POSTTEXT="$4"
-    END_CHAR="${5:-\r}"
-    
-    percent=$(bc <<< "scale=$bar_p_scale; 100 * $current / $total" )
-    block=$(bc <<< "scale=0; $bar_len * $percent / 100" )
-    empty=$(bc <<< "scale=0; $bar_len - $block" )
+    local _len=30
+    local _block_char="#"
+    local _empty_char=" "
 
-    block_sub_bar=$(printf "%${block}s" | tr " " "${bar_block}")
-    empty_sub_bar=$(printf "%${empty}s" | tr " " "${bar_empty}")
-    echo -ne "\r${PRETEXT}: [\033[0;32m${block_sub_bar}\033[0m${empty_sub_bar}] -- [$current/$total] ${POSTTEXT}${END_CHAR}"
+    local _current="${1:-0}"
+    local _total="${2:-0}"
+    local _pretext="$3"
+    local _posttext="$4"
+    local _end_char="${5-\r}"
+
+    local _block=0
+    if (( _total > 0 )); then
+	(( _block = (_current * _len) / _total ))
+	(( _block < 0 )) && _block=0
+	(( _block > _len )) && _block=$_len
+    fi
+    local _empty=$(( _len - _block ))
+
+    local _filled="" _blank=""
+    if (( _block > 0 )); then
+	printf -v _filled '%*s' "$_block" ''
+	_filled="${_filled// /$_block_char}"
+    fi
+    if (( _empty > 0 )); then
+	printf -v _blank '%*s' "$_empty" ''
+	_blank="${_blank// /$_empty_char}"
+    fi
+
+    if [[ -n "$_out" ]]; then
+	printf -v "$_out" '%s: [\033[0;32m%s\033[0m%s] -- [%s/%s] %s%b' "$_pretext" "$_filled" "$_blank" "$_current" "$_total" "$_posttext" "$_end_char"
+    else
+	printf '\r%s: [\033[0;32m%s\033[0m%s] -- [%s/%s] %s%b' "$_pretext" "$_filled" "$_blank" "$_current" "$_total" "$_posttext" "$_end_char"
+    fi
 }
 
 err_msg() {
