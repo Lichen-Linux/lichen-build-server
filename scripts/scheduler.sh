@@ -48,9 +48,9 @@ draw_tui() {
 	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress   " "Pkgs"
 	echo -e "\n"
 
-	echo "###############################################"
+	echo "###################################################"
 	echo "Active Builds (${#pkg_pids[@]} running)"
-	echo "###############################################"
+	echo "###################################################"
 	if [ ${#pkg_pids[@]} -eq 0 ]; then
 	    echo "    Waiting for available threads..."
 	else
@@ -69,7 +69,7 @@ draw_tui() {
 		printf "%-22s | PID: %-6s | Threads: %s\n" "$pkg" "$pid" "$score"
 	    done
 	fi
-	echo "###############################################"
+	echo "###################################################"
 	echo ""
 	echo ""
 	echo "$(date)"
@@ -191,7 +191,7 @@ run_scheduler() {
 	done
 	"$all_done" && break
 	draw_tui
-	wait -n 2>/dev/null || sleep 0.2
+	sleep 0.4
     done
 
     echo -ne "\n\n\n"
