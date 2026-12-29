@@ -65,7 +65,7 @@ draw_tui() {
     fi
     frame+="###################################################${clr}${nl}"
     frame+="${clr}${nl}${clr}${nl}"
-    frame+="${bar_util}${clr]${nl}"
+    frame+="${bar_util}${clr}${nl}"
     frame+="${bar_prog}${clr}${nl}"
     frame+="${clr}${nl}${clr}${nl}"
     frame+="${now}${clr}${nl}"
