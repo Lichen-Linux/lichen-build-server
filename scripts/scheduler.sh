@@ -40,7 +40,7 @@ draw_tui() {
     # Get all of this ready beforehand and draw the whole thing at once
     # Very tired of the flicker and this code was VERY sloppy to begin with
     
-    _scheduler_get_load current_load
+    current_load=$(_scheduler_get_load)
     printf -v now '%(%a %b %d %H:%M:%S %Z %Y)T' -1
     header=$(info_msg "LBS | Building [$REPO_ORG] - [$REPO_NAME]")
     bar_util=$(print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads")
