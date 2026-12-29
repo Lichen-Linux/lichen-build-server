@@ -32,48 +32,47 @@ _scheduler_get_load() {
 }
 
 draw_tui() {
-    # Clear the screen
-	echo -ne "\033[2J\033[H"
-	echo ""
-	echo ""
-	info_msg "LBS | Building [$REPO_ORG] - [$REPO_NAME]"
-	echo ""
-	echo ""
-	echo ""
-	echo ""
-	echo ""
-	echo ""
-	current_load=$(_scheduler_get_load)
-	print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads" "\n"
-	print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress   " "Pkgs"
-	echo -e "\n"
+    local current_load=0
+    local now header bar_util bar_prog pid pkg score row
+    local clr=$'\033[K'
+    local nl=$'\n'
 
-	echo "###################################################"
-	echo "Active Builds (${#pkg_pids[@]} running)"
-	echo "###################################################"
-	if [ ${#pkg_pids[@]} -eq 0 ]; then
-	    echo "    Waiting for available threads..."
-	else
-	    for pid in "${!pkg_pids[@]}"; do
-		local pkg="${pkg_pids[$pid]}"
-		local score="?"
+    # Get all of this ready beforehand and draw the whole thing at once
+    # Very tired of the flicker and this code was VERY sloppy to begin with
+    
+    _scheduler_get_load current_load
+    printf -v now '%(%a %b %d %H:%M:%S %Z %Y)T' -1
+    header=$(info_msg "LBS | Building [$REPO_ORG] - [$REPO_NAME]")
+    bar_util=$(print_bar "$current_load" "$LICHEN_MAX_JOBS" "Utilization" "Threads")
+    bar_prog=$(print_bar "$pkg_total_count" "$LICHEN_REPO_ALGAE_CNT" "Progress   " "Pkgs")
 
-		# Get thread score from file
-		for f in "$LICHEN_BUILD_STATE_DIR"/${pid}_*; do
-		    if [[ -e "$f" ]]; then
-			score="${f##*_}"
-			break
-		    fi
-		done
+    local frame=$'\033[?2026h\033[H'
+    frame+="${clr}${nl}${clr}${nl}"
+    frame+="${header}${clr}${nl}"
+    frame+="${clr}${nl}${clr}${nl}"
+    frame+="###################################################${clr}${nl}"
+    frame+="Active Builds (${#pkg_pids[@]} running)${clr}${nl}"
+    frame+="###################################################${clr}${nl}"
+    if (( ${#pkg_pids[@]} == 0 )); then
+	frame+="    Waiting for available threads...${clr}${nl}"
+    else
+	for pid in "${!pkg_pids[@]}"; do
+	    pkg="${pkg_pids[$pid]}"
+	    score="${pkg_scores[$pid]:-?}"
+	    printf -v row '%-22s | PID: %-6s | Threads: %s' "$pkg" "$pid" "$score"
+	    frame+="${row}${clr}${nl}"
+	done
+    fi
+    frame+="###################################################${clr}${nl}"
+    frame+="${clr}${nl}${clr}${nl}"
+    frame+="${bar_util}${clr]${nl}"
+    frame+="${bar_prog}${clr}${nl}"
+    frame+="${clr}${nl}${clr}${nl}"
+    frame+="${now}${clr}${nl}"
+    frame+=$'\033[J\033[?2026l'
 
-		printf "%-22s | PID: %-6s | Threads: %s\n" "$pkg" "$pid" "$score"
-	    done
-	fi
-	echo "###################################################"
-	echo ""
-	echo ""
-	echo "$(date)"
-	
+    # draw
+    printf '%s' "$frame"
 }
 
 
@@ -120,7 +119,7 @@ run_scheduler() {
 			pkg_state["$finished_pkg"]="FAILED"
 			return 1
 		    else
-			sched_info_msg "Package '$finished_pkg:PID($pid) PASSED!'"
+			# sched_info_msg "Package '$finished_pkg:PID($pid) PASSED!'"
 			pkg_state["$finished_pkg"]="PASSED"
 			pkg_total_count=$((pkg_total_count + 1))
 		    fi
@@ -185,7 +184,7 @@ run_scheduler() {
 		    pkg_pids["$child_pid"]="$pkg"
 		    mkdir -p "$LICHEN_BUILD_STATE_DIR"
 		    touch "$LICHEN_BUILD_STATE_DIR/${child_pid}_${score}"
-		    sched_info_msg "Began [$pkg:PID($child_pid)] || [$score/$LICHEN_MAX_JOBS]"
+		    # sched_info_msg "Began [$pkg:PID($child_pid)] || [$score/$LICHEN_MAX_JOBS]"
 		fi
 	    fi
 	done
