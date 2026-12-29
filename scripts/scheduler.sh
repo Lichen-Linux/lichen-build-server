@@ -57,8 +57,7 @@ draw_tui() {
     else
 	for pid in "${!pkg_pids[@]}"; do
 	    pkg="${pkg_pids[$pid]}"
-	    score="${priority_map_ref[$pid]:-?}"
-	    printf -v row '%-22s | PID: %-6s | Threads: %s' "$pkg" "$pid" "$score"
+	    printf -v row '%-40s | PID: %-6s' "$pkg" "$pid" "$score"
 	    frame+="${row}${clr}${nl}"
 	done
     fi
