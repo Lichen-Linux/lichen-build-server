@@ -139,7 +139,7 @@ run_scheduler() {
 		    pkg_state[$pkg]="IN_PROGRESS"
 
 		    (
-			./scripts/builder.sh $path $score > /dev/null 2>&1
+			./scripts/builder.sh $path $score $LICHEN_REPO > /dev/null 2>&1
 		    ) &
 		    child_pid=$!
 		    pkg_pids["$child_pid"]="$pkg"

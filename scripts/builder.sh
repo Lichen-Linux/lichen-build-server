@@ -8,8 +8,6 @@
 
 set -e
 
-
-
 _log_msg() {
     echo "$1" >> "$PKG_LOG_FILE"
 }
@@ -29,6 +27,31 @@ PKG_FULLNAME="${PKG_NAME}--${LATEST_TAG}"
 PKG_WORK_DIR="${LICHEN_WORK_DIR}/${PKG_FULLNAME}"
 PKG_DEST_DIR="${PKG_WORK_DIR}/DEST"
 PKG_REPO_LOC="$3"
+
+# Before anything else, check if the package.config is present and valid.
+_log_msg "$PKG_REPO_LOC"
+
+if [ -f "$PKG_REPO_LOC/package.config" ]; then
+    source "$PKG_REPO_LOC/package.config"
+    _log_msg "package.config present"
+    if declare -F assemble_package >/dev/null; then
+        if (( ${#modules[@]} > 0 )); then
+	    for module in modules; do
+		if ! [ -f "$PKG_REPO_LOC/modules/${modules[module]}.module" ]; then
+		    _log_msg "Missing module ${modules[module]}"
+		    exit 1
+		fi
+	    done
+	else
+	    _log_msg "No modules loaded."
+	fi
+    else
+	_log_msg "No assemble_package function in package.config!"
+    fi
+else
+    _log_msg "No packaging standard present! Please create a package.config in repository root."
+fi
+
 mkdir -p "$PKG_WORK_DIR" "$PKG_DEST_DIR"
 
 _log_msg "#########################################"
