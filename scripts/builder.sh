@@ -92,7 +92,6 @@ if [ ! -d "$SRC_PATH" ]; then
 	_log_msg ""
 	exit 1
     fi
-
 	 
     if [ -v FLAG_PREPACKAGED ]; then
 	if ! curl -fSL -o "$SRC_PATH" "$PKG_URL"; then
