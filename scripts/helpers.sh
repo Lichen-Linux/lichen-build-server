@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+LBS_GLOBAL_ERROR_MSGS=("" "Missing PKG_NAME" "PKG_NAME cannot end in -dev" "PKG_NAME must match its algae directory in it's repository" "Missing PKG_URL" "PKG_URL is invalid" "Missing MAKE_DEPENDS" "No build function declared")
+
 print_bar() {
     # Goal is to stay compatible with the new drawing style for sched but also
     # work in the locking process.

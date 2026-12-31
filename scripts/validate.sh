@@ -18,25 +18,20 @@ elif [[ $PKG_NAME != $PKG_DIR_NAME ]]; then
     exit 3
 fi
 
-if [ -v PKG_VER ]; then
-    exit 4
-fi
-
 if ! [ -v FLAG_META ]; then    
     if ! [ -v PKG_URL ]; then
-	exit 5
+	exit 4
     elif [[ $PKG_URL != https://* ]]; then
-	exit 6
+	exit 5
     fi
 fi
 
-
 if ! [ -v MAKE_DEPENDS ]; then
-    exit 7
+    exit 6
 fi
 
 if ! declare -F build >/dev/null; then
-    exit 8
+    exit 7
 fi
 
 exit 0

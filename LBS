@@ -1,17 +1,5 @@
 #!/usr/bin/env bash
 
-# Grab Version
-LICHEN_VERSION=$(git rev-parse --short HEAD)
-LICHEN_CLEAN=$(git diff --quiet && echo "::main " || echo '::dirty')
-
-if [ "$1" == "lock" ]; then
-    LICHEN_LOCK_VERSIONS=1
-else
-    LICHEN_TARGET_ARCH=$1
-fi
-
-source scripts/helpers.sh
-
 ###############################################
 # Lichen Build Server   - Blaire McArthur '26 #
 # ------------------------------------------- #
@@ -19,7 +7,12 @@ source scripts/helpers.sh
 # GPLv3 license.                              #
 ###############################################
 
+# Grab Version
+LICHEN_VERSION=$(git rev-parse --short HEAD)
+LICHEN_CLEAN=$(git diff --quiet && echo "::main " || echo '::dirty')
+
 # Attempt to load config
+source scripts/helpers.sh
 load_config
 
 # Check for a repository
@@ -30,6 +23,7 @@ if [ -z "$LICHEN_REPO" ]; then
     exit 1
 fi
 
+# Auto-update if selected
 if [ -v LICHEN_AUTO_UPDATE ]; then
     if [[ "$LICHEN_AUTO_UPDATE" == "true" ]]; then
 	check_git_tag . . !
@@ -50,26 +44,29 @@ else
     check_git_tag "$LICHEN_REPO" .
 fi
 
+# Source the actual repository
 source "$LICHEN_REPO/repository.lichen"
 
-# Check if an arch has been passed through
-if [ -v LICHEN_LOCK_VERSIONS ]; then
+# Check for locking !!! This will eventually be checked by a flag in the repo when multiple release types are added !!!
+if [ "$1" == "lock" ]; then
+    LICHEN_LOCK_VERSIONS=1
     info_msg "Locking package versions..."
 else
-    
-if [ $# -eq 0 ] || [ "$LICHEN_TARGET_ARCH" != "" ]; then
-    warn_msg "No architecture passed. Defaulting to x86_64..."
-    warn_msg "[ ./LBS <arch> ]"
-    LICHEN_TARGET_ARCH="x86_64"
-elif [[ ! " ${REPO_SUPPORTED_ARCH[*]} " =~ [[:space:]]"${LICHEN_TARGET_ARCH}"[[:space:]] ]]; then
-    err_msg "Unsupported architecture '${LICHEN_TARGET_ARCH}'."
-    err_msg "Supported architectures: ${REPO_SUPPORTED_ARCH[*]}"
-    exit 1
-else
-    info_msg "Target architecture: $LICHEN_TARGET_ARCH"
+    LICHEN_TARGET_ARCH=$1
+    # Check architecture
+    if [ $# -eq 0 ] || [ "$LICHEN_TARGET_ARCH" != "" ]; then
+	warn_msg "No architecture passed. Defaulting to x86_64..."
+	warn_msg "[ ./LBS <arch> ]"
+	LICHEN_TARGET_ARCH="x86_64"
+    elif [[ ! " ${REPO_SUPPORTED_ARCH[*]} " =~ [[:space:]]"${LICHEN_TARGET_ARCH}"[[:space:]] ]]; then
+	err_msg "Unsupported architecture '${LICHEN_TARGET_ARCH}'."
+	err_msg "Supported architectures: ${REPO_SUPPORTED_ARCH[*]}"
+	exit 1
+    else
+	info_msg "Target architecture: $LICHEN_TARGET_ARCH"
+    fi
 fi
 
-fi
 echo "########################################"
 echo "# LICHEN BUILD SERVER | ${LICHEN_VERSION}${LICHEN_CLEAN} #"
 echo "########################################"
@@ -96,6 +93,8 @@ echo "########################################"
 echo ""
 echo ""
 echo ""
+
+# Set up variables for dependency resolution
 LICHEN_REPO_ALGAE_CNT=$(find "$LICHEN_REPO" -type f -name *.algae | wc -l)
 LICHEN_REPO_ALGAE_CURRENT_CNT=0
 declare -A BUILDER_MAP=()
@@ -103,16 +102,13 @@ declare -A DEPENDS_MAP=()
 declare -A PRIORITY_MAP=()
 ALL_PKGS=()
 
+# Loop through each algae and make sure its dependencies are present, extract necessary info
 while IFS= read -r -d '' file; do
     print_bar $LICHEN_REPO_ALGAE_CURRENT_CNT $LICHEN_REPO_ALGAE_CNT "Progress" "Algae"
     file_bn=$(basename "$(dirname "$file")")
     scripts/validate.sh "$file"
     FILE_SUCCESS=$?
     if [ $FILE_SUCCESS -eq 0 ]; then
-	if [ -v DEBUG_MODE ]; then
-	    info_msg "DEBUG: FILE_SUCCESS=0; $file"
-	fi
-	
 	eval $(
 	    unset PKG_NAME PKG_PRETTY PKG_DESC PKG_VER PKG_URL MAKE_DEPENDS FLAG_GIT FLAG_PREPACKAGED FLAG_APPIMAGE
 	    source "$file"
@@ -129,29 +125,14 @@ while IFS= read -r -d '' file; do
 	else
 	    err_msg "Failed to extract name from '$file'"
 	fi
-	
-    elif [ $FILE_SUCCESS -eq 1 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_NAME"
-    elif [ $FILE_SUCCESS -eq 2 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_NAME cannot end in '-dev'"
-    elif [ $FILE_SUCCESS -eq 4 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_VER manually set. Please create a package.ver file containing LATEST_TAG=, then run ./LBS lock"
-    elif [ $FILE_SUCCESS -eq 5 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing PKG_URL"
-    elif [ $FILE_SUCCESS -eq 6 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_URL not a valid URL"
-    elif [ $FILE_SUCCESS -eq 7 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - Missing MAKE_DEPENDS"
-    elif [ $FILE_SUCCESS -eq 8 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - build() not defined"
-    elif [ $FILE_SUCCESS -eq 3 ]; then
-	echo -e "\033[31m[ FAIL ]\033[0m  -  [ '$file_bn' ] - PKG_NAME does not match PKG_DIR. This breaks dependency mapping !!!"
+    else
+	err_msg "Package $file_bn failed validity check: ${LBS_GLOBAL_ERROR_MSGS[$FILE_SUCCESS]}"
+	exit 1
     fi
 done < <(find "$LICHEN_REPO" -maxdepth 3 -type f -name "*.algae" -print0)
 
 declare -A STATE=() # 0=unresolved, 1=resolving, 2=resolved
 BUILD_ORDER=()
-
 resolve_pkg() {
     local pkg="$1"
 
@@ -172,6 +153,7 @@ resolve_pkg() {
 	    resolve_pkg "$dep"
 	else
 	    warn_msg "Dependency '$dep' required by '$pkg' not found in repository. Please add or make sure it is handled externally to avoid build issues."
+	    FLAG_WAIT_FOR_MISSING_DEP_MSG=1
 	fi
     done
 
@@ -216,7 +198,9 @@ for pkg in "${ALL_PKGS[@]}"; do
 done
 echo ""
 echo ""
-sleep 5
+if [ -v FLAG_WAIT_FOR_MISSING_DEP_MSG ]; then
+    sleep 5
+fi
 info_msg "Resolved Build Queue:"
 for i in "${!BUILD_ORDER[@]}"; do
     info_msg "    $((i+1)). ${BUILD_ORDER[$i]}"
