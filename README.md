@@ -1,19 +1,13 @@
 # Lichen Build Server
 
-A modular, and extensible build system for binary-release package managers.
+A modular, extensible, and concurrent build system for binary-release package managers. 
 
-Development is now continued on Github due to Codeberg's unusably low speeds and uptime (yes, somehow Github is better)
+## Usage
 
-## OUTLINE: Branch: modular_refactor
+LBS is built to be a blank slate without having to handle the boilerplate yourself. Being as such, you start with the build server itself which can orchestrate and build packages, then bundle them based off of your own logic contained in your repo.
 
-Main Goals:
+Add your repository's path into the central config file, `~/.config/lichen-build/config.lichen`, then run `./LBS lock' to lock the package versions, then `./LBS <arch>` to run the build.
 
- - Move packing step to repository. This should be writable by the user, with a possible default module existing in the build server
- - Release style should be changeable, rolling or point/lock style. There should be a mode to autonomously run 24/7, and update packages as new tags are released.
- - As a part of the autonomous build setting, there should be package test cases (or a configurable test harness for user) that can flag broken packages (missing new dep, etc...)
- - Clean the code (a lot)
+## Documentation
 
-Nice to Haves:
-
- - Automatically open log file upon package failing.
- - Handle multi-threading better (package locking).
+Documentation on the build system and repository structure can be found in the /docs folder.
