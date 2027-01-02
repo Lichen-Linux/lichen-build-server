@@ -1,5 +1,9 @@
 # Introduction
 
+> [!WARNING]
+> Docs are still under construction, and are not fully complete as of yet.
+> I am actively working on this.
+
 **Lichen Build Server (LBS)** is a standalone, modular build orchestrator and packaging manager. The main focus of LBS is to provide the infrastructure of a build system without dictating how you want to build or package an application or library.
 
 Although LBS is developed alongside the Lichen Linux distribution, it is completely isolated from it and is designed to not make choices for you.
